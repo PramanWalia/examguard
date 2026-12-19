@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -44,15 +45,14 @@ export const ExamsPage = () => {
       <PageHeader
         actions={
           <Link className="btn-primary" to="/exams/new">
-            <span aria-hidden="true">＋</span> New exam
+            <Plus /> New exam
           </Link>
         }
         description="Draft, publish, and monitor every assessment you own."
-        kicker="Teacher"
         title="Exams"
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="summary-grid">
         <StatCard hint="Published" label="Live now" value={query.isPending ? '—' : summary.live ?? 0} />
         <StatCard hint="Published" label="Upcoming" value={query.isPending ? '—' : summary.upcoming ?? 0} />
         <StatCard hint="All time" label="Ended" value={query.isPending ? '—' : summary.ended ?? 0} />
@@ -105,7 +105,6 @@ export const ExamsPage = () => {
               Create an exam
             </Link>
           }
-          icon="▣"
           message={status || q ? 'No exams match these filters.' : 'Build a draft from your question bank and publish it when ready.'}
           title={status || q ? 'No matching exams' : 'No exams yet'}
         />
@@ -119,7 +118,7 @@ export const ExamsPage = () => {
             return (
               <article className="card flex flex-col p-5" key={exam.id}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="text-balance font-bold text-slate-950 dark:text-white">{exam.title}</h2>
+                  <h2 className="text-balance font-semibold text-slate-950 dark:text-white">{exam.title}</h2>
                   <div className="flex gap-1.5">
                     <Badge tone={isDraft ? 'slate' : 'brand'}>{statusMeta(exam.status).label}</Badge>
                     {!isDraft && <Badge tone={phase.tone}>{phase.label}</Badge>}

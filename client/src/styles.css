@@ -2,13 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Lucide attaches its class at runtime, outside Tailwind's content scan. */
+.lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.65;
+  flex-shrink: 0;
+}
+
 @layer base {
   :root {
     color-scheme: light;
+    --chart-ink: #146546;
+    --chart-grid: #dfe2da;
+    --chart-label: #657068;
   }
 
   html.dark {
     color-scheme: dark;
+    --chart-ink: #89c9a7;
+    --chart-grid: #3a463f;
+    --chart-label: #a1aba5;
   }
 
   html {
@@ -19,6 +33,15 @@
     @apply bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
     margin: 0;
     min-width: 320px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 
   * {
@@ -43,11 +66,11 @@
 
 @layer components {
   .page {
-    @apply mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+    @apply mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
   }
 
   .card {
-    @apply rounded-2xl border border-slate-200 bg-white shadow-soft dark:border-slate-800 dark:bg-slate-900;
+    @apply rounded-xl border border-slate-200 bg-white shadow-soft dark:shadow-none dark:border-slate-800 dark:bg-slate-900;
   }
 
   .panel {
@@ -59,13 +82,13 @@
   }
 
   .label {
-    @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+    @apply mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300;
   }
 
   .input,
   .select,
   .textarea {
-    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500;
+    @apply block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 transition-colors placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500;
   }
 
   .textarea {
@@ -77,11 +100,11 @@
   }
 
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800;
+    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800 dark:bg-brand-200 dark:text-brand-950 dark:hover:bg-brand-100;
   }
 
   .btn-secondary {
@@ -97,17 +120,17 @@
   }
 
   .btn-sm {
-    @apply min-h-9 px-3 py-1.5 text-xs;
+    @apply min-h-9 px-3 py-1.5 text-[13px];
   }
 
   .switch-track {
     @apply relative h-6 w-11 rounded-full;
-    transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease;
+    transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .switch-thumb {
     @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow;
-    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 180ms ease;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -118,7 +141,7 @@
   }
 
   .badge {
-    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium leading-4;
   }
 
   .badge-slate {
@@ -126,11 +149,11 @@
   }
 
   .badge-green {
-    @apply badge bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300;
+    @apply badge bg-brand-50 text-brand-700 dark:bg-emerald-950/70 dark:text-emerald-300;
   }
 
   .badge-amber {
-    @apply badge bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300;
+    @apply badge bg-amber-50 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300;
   }
 
   .badge-red {
@@ -138,7 +161,7 @@
   }
 
   .badge-brand {
-    @apply badge bg-brand-100 text-brand-800 dark:bg-brand-950/70 dark:text-brand-300;
+    @apply badge bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300;
   }
 
   .table-wrap {
@@ -150,11 +173,19 @@
   }
 
   .data-table th {
-    @apply border-b border-slate-200 px-3 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400;
+    @apply border-b border-slate-200 px-3 py-3 bg-slate-50 text-[13px] font-medium text-slate-600 dark:bg-slate-800/60 dark:border-slate-800 dark:text-slate-400;
   }
 
   .data-table td {
-    @apply border-b border-slate-100 px-3 py-3.5 align-middle text-slate-700 dark:border-slate-800/70 dark:text-slate-300;
+    @apply border-b border-slate-100 px-3 py-4 align-middle text-slate-700 dark:border-slate-800/70 dark:text-slate-300;
+  }
+
+  .data-table tbody tr:hover {
+    @apply bg-slate-50 dark:bg-slate-800/50;
+  }
+
+  .data-table tbody tr:focus-within {
+    @apply bg-brand-50 dark:bg-brand-950/60;
   }
 
   .data-table tr:last-child td {
@@ -162,7 +193,7 @@
   }
 
   .skeleton {
-    @apply animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800;
+    @apply rounded-lg bg-slate-200 dark:bg-slate-800;
   }
 
   .kbd {
@@ -186,11 +217,11 @@
   }
 
   .question-text {
-    @apply text-base leading-7 text-slate-900 dark:text-slate-100 sm:text-lg sm:leading-8;
+    @apply text-lg leading-7 text-slate-900 dark:text-slate-100 sm:text-xl sm:leading-8;
   }
 
   .option-row {
-    @apply flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition-colors hover:border-brand-300 hover:bg-brand-50/40 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-700 dark:hover:bg-brand-950/30 sm:p-4;
+    @apply flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 transition-colors hover:border-brand-300 hover:bg-brand-50/40 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-brand-700 dark:hover:bg-brand-950/30 sm:p-4;
   }
 
   .option-row:has(input:checked) {
@@ -202,7 +233,11 @@
   }
 
   .palette-cell {
-    @apply flex h-10 w-10 items-center justify-center rounded-lg border text-sm font-semibold transition-colors;
+    @apply flex aspect-square w-full max-w-11 items-center justify-center rounded-full border text-sm font-semibold transition-colors;
+  }
+
+  .palette-cell:hover {
+    @apply border-brand-500 ring-2 ring-brand-500/30;
   }
 
   .palette-answered {
@@ -226,11 +261,11 @@
   }
 
   .attempt-topbar {
-    @apply sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95;
+    @apply sticky top-0 z-30 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900;
   }
 
   .attempt-timer {
-    @apply rounded-xl px-3 py-1.5 font-mono text-lg font-bold tabular-nums text-slate-800 dark:text-slate-100;
+    @apply rounded-lg bg-slate-100 px-3 py-1.5 text-lg font-semibold dark:bg-slate-800 tabular-nums text-slate-800 dark:text-slate-100;
   }
 
   .attempt-timer.is-warning {
@@ -238,7 +273,7 @@
   }
 
   .attempt-timer.is-critical {
-    @apply animate-pulse-soft bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300;
+    @apply bg-red-100 text-red-700 dark:bg-red-950/70 dark:text-red-300;
   }
 
   .bottom-sheet {
@@ -251,15 +286,39 @@
   }
 
   .stat-value {
-    @apply mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white;
+    @apply mt-2 text-3xl font-medium text-slate-900 dark:text-white;
   }
 
   .stat-label {
-    @apply text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400;
+    @apply text-sm font-medium text-slate-600 dark:text-slate-400;
   }
 
   .stepper-step {
-    @apply flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold;
+    @apply flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium;
+  }
+
+  .summary-grid {
+    @apply card grid grid-cols-2 sm:grid-cols-4;
+  }
+
+  .summary-grid .stat-card {
+    @apply rounded-none border-0 bg-transparent p-4 shadow-none sm:p-5;
+  }
+
+  .summary-grid .stat-card:nth-child(even) {
+    @apply border-l;
+  }
+
+  .summary-grid .stat-card:nth-child(n+3) {
+    @apply border-t sm:border-t-0;
+  }
+
+  .summary-grid .stat-card:nth-child(3) {
+    @apply sm:border-l;
+  }
+
+  .summary-grid .stat-card:first-child .stat-value {
+    @apply text-brand-700 dark:text-brand-300;
   }
 
   .scrollbar-thin {

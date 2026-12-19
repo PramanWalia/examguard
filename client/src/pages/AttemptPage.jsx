@@ -1,3 +1,4 @@
+import { X, ArrowLeft, ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -273,7 +274,7 @@ export const AttemptPage = () => {
       <header className="attempt-topbar">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-slate-950 dark:text-white">
+            <p className="truncate text-sm font-semibold text-slate-950 dark:text-white">
               {activeAttempt.exam.title}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -302,14 +303,14 @@ export const AttemptPage = () => {
               </button>
             )}
             <button
-              className="btn-ghost btn-sm hidden sm:inline-flex"
+              className="btn-ghost btn-sm hidden sm:inline-flex lg:hidden"
               onClick={saveAndExit}
               type="button"
             >
               Save &amp; exit
             </button>
             <button
-              className="btn-primary btn-sm"
+              className="btn-primary btn-sm lg:hidden"
               disabled={submitMutation.isPending}
               onClick={() => setConfirmSubmit(true)}
               type="button"
@@ -320,7 +321,7 @@ export const AttemptPage = () => {
         </div>
         <div className="h-1 w-full bg-slate-200 dark:bg-slate-800">
           <div
-            className="h-full bg-brand-600 transition-[width]"
+            className="h-full bg-brand-600"
             style={{ width: `${(answeredCount / questions.length) * 100}%` }}
           />
         </div>
@@ -350,17 +351,17 @@ export const AttemptPage = () => {
             totalQuestions={questions.length}
           />
 
-          <div className="mt-4 flex items-center justify-between gap-2">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <button
               className="btn-secondary"
               disabled={currentIndex === 0}
               onClick={() => goTo(currentIndex - 1)}
               type="button"
             >
-              ← Previous
+              <ArrowLeft /> Previous
             </button>
             <button
-              className="btn-ghost lg:hidden"
+              className="btn-ghost px-2 lg:hidden"
               onClick={() => setQuestionSheetOpen(true)}
               type="button"
             >
@@ -380,36 +381,23 @@ export const AttemptPage = () => {
                 onClick={() => goTo(currentIndex + 1)}
                 type="button"
               >
-                Next →
+                Next <ArrowRight />
               </button>
             )}
           </div>
         </section>
 
         <aside className="hidden lg:block">
-          <div className="card sticky top-24 p-4">
+          <div className="card sticky top-24 max-h-[calc(100dvh-7rem)] overflow-auto p-5">
             <QuestionPalette
               answers={answers}
               currentIndex={currentIndex}
               onSelect={goTo}
               questions={questions}
             />
-            <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-950 dark:text-slate-400">
-              <p className="flex justify-between">
-                <span>Answered</span>
-                <strong>{answeredCount}</strong>
-              </p>
-              <p className="mt-1 flex justify-between">
-                <span>Unanswered</span>
-                <strong>{unanswered}</strong>
-              </p>
-              <p className="mt-1 flex justify-between">
-                <span>Marked</span>
-                <strong>{markedCount}</strong>
-              </p>
-            </div>
             <button
-              className="btn-primary mt-4 w-full"
+              className="btn-primary mt-6 w-full"
+              disabled={submitMutation.isPending}
               onClick={() => setConfirmSubmit(true)}
               type="button"
             >
@@ -435,15 +423,14 @@ export const AttemptPage = () => {
             type="button"
           />
           <div className="bottom-sheet">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="font-bold text-slate-900 dark:text-white">Question palette</p>
+            <div className="flex justify-end">
               <button
                 aria-label="Close"
                 className="rounded-lg p-2 text-slate-500"
                 onClick={() => setQuestionSheetOpen(false)}
                 type="button"
               >
-                ✕
+                <X />
               </button>
             </div>
             <QuestionPalette
@@ -452,6 +439,7 @@ export const AttemptPage = () => {
               onSelect={goTo}
               questions={questions}
             />
+            <button type="button" className="btn-ghost mt-4 w-full sm:hidden" onClick={saveAndExit}>Save &amp; exit</button>
           </div>
         </div>
       )}

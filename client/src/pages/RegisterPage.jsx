@@ -51,7 +51,7 @@ export const RegisterPage = () => {
   } = useForm({
     defaultValues: { role: 'student', inviteCode: '' },
     resolver: zodResolver(registerSchema),
-    mode: 'onBlur',
+    mode: 'onSubmit',
   });
 
   const selectedRole = watch('role');
@@ -101,16 +101,7 @@ export const RegisterPage = () => {
     return (
       <AuthShell
         description="Teacher accounts without an invite code require administrator verification before they can sign in."
-        footer={
-          <p>
-            Ready to check your account?{' '}
-            <Link className="link" to="/login">
-              Return to sign in
-            </Link>
-          </p>
-        }
-        kicker="Approval required"
-        title="Teacher account pending approval."
+        title="Awaiting approval"
       >
         <div className="space-y-4">
           <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
@@ -119,8 +110,8 @@ export const RegisterPage = () => {
               An administrator must activate your teacher account from the Users console before you can create exams or questions.
             </p>
           </div>
-          <Link className="btn-primary block w-full text-center" to="/login">
-            Return to Sign In
+          <Link className="btn-primary w-full text-center" to="/login">
+            Return to sign in
           </Link>
         </div>
       </AuthShell>
@@ -129,7 +120,7 @@ export const RegisterPage = () => {
 
   return (
     <AuthShell
-      description="Create a student or teacher account. Teacher registrations require an invite code or administrator approval."
+      description="Sign up as a student or teacher. Teachers need an invite code or approval from an administrator."
       footer={
         <p>
           Already have an account?{' '}
@@ -138,8 +129,7 @@ export const RegisterPage = () => {
           </Link>
         </p>
       }
-      kicker="Get started"
-      title="Create your account."
+      title="Create your account"
     >
       <form className="space-y-4" noValidate onSubmit={handleSubmit(onSubmit)}>
         <Field error={errors.name?.message} htmlFor="name" label="Full name">
@@ -184,9 +174,9 @@ export const RegisterPage = () => {
             <div className="relative">
               <Input
                 autoComplete="new-password"
-                className="pr-16"
+                className="pr-12"
                 id="password"
-                placeholder="8+ characters"
+                placeholder="8 or more"
                 type={showPassword ? 'text' : 'password'}
                 {...register('password')}
               />
@@ -197,7 +187,6 @@ export const RegisterPage = () => {
                 type="button"
               >
                 {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
-                <span>{showPassword ? 'Hide' : 'Show'}</span>
               </button>
             </div>
           </Field>
@@ -209,9 +198,9 @@ export const RegisterPage = () => {
             <div className="relative">
               <Input
                 autoComplete="new-password"
-                className="pr-16"
+                className="pr-12"
                 id="confirmPassword"
-                placeholder="Repeat password"
+                placeholder="Repeat"
                 type={showConfirmPassword ? 'text' : 'password'}
                 {...register('confirmPassword')}
               />
@@ -222,13 +211,12 @@ export const RegisterPage = () => {
                 type="button"
               >
                 {showConfirmPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
-                <span>{showConfirmPassword ? 'Hide' : 'Show'}</span>
               </button>
             </div>
           </Field>
         </div>
         <p className="-mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Use at least 8 characters with one letter and one number.
+          Use at least 8 characters, including a letter and a number
         </p>
 
         {serverError && <InlineError>{serverError}</InlineError>}

@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -48,9 +49,9 @@ export const ResultDetailPage = () => {
           <PageHeader kicker="Result" title="Not released yet" />
           <div className="panel text-center">
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-100 text-2xl text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-              ◷
+              <Clock />
             </div>
-            <h2 className="mt-4 text-xl font-bold text-slate-950 dark:text-white">Your result is still sealed</h2>
+            <h2 className="mt-4 text-xl font-semibold text-slate-950 dark:text-white">Your result is still sealed</h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-400">
               {availableAt
                 ? `Results are expected after ${formatDateTime(availableAt)}.`
@@ -122,19 +123,19 @@ export const ResultDetailPage = () => {
 
       {history.length > 1 && (
         <div className="panel mt-5">
-          <h2 className="text-lg font-bold text-slate-950 dark:text-white">Your score history</h2>
+          <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Your score history</h2>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Released attempts only, oldest to newest.</p>
           <div className="mt-3 h-48 w-full">
             <ResponsiveContainer height="100%" width="100%">
               <LineChart data={history} margin={{ top: 8, right: 12, bottom: 0, left: -20 }}>
-                <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="label" fontSize={11} stroke="#94a3b8" tickLine={false} />
-                <YAxis domain={[0, 100]} fontSize={11} stroke="#94a3b8" tickLine={false} />
+                <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="label" fontSize={12} stroke="var(--chart-label)" tickLine={false} />
+                <YAxis domain={[0, 100]} fontSize={12} stroke="var(--chart-label)" tickLine={false} />
                 <Tooltip
-                  contentStyle={{ background: '#0f172a', border: '1px solid #334155', borderRadius: 12, color: '#f8fafc', fontSize: 12 }}
+                  contentStyle={{ background: '#1b2420', border: '1px solid #3a463f', borderRadius: 12, color: '#f8f8f5', fontSize: 12 }}
                   formatter={(value) => [`${value}%`, 'Score']}
                 />
-                <Line dataKey="percentage" dot={{ r: 4 }} name="Score" stroke="#6366f1" strokeWidth={2} type="monotone" />
+                <Line dataKey="percentage" dot={{ r: 4 }} name="Score" stroke="var(--chart-ink)" strokeWidth={2} type="monotone" />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -143,7 +144,7 @@ export const ResultDetailPage = () => {
 
       <section className="mt-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold text-slate-950 dark:text-white">Question review</h2>
+          <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Question review</h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">Correct answers and explanations are shown only after release.</p>
         </div>
 
@@ -162,7 +163,7 @@ export const ResultDetailPage = () => {
 
               <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
                 <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Your answer</p>
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Your answer</p>
                   {item.numericValue !== null && item.numericValue !== undefined ? (
                     <p className="mt-1 font-mono text-slate-900 dark:text-white">{item.numericValue}</p>
                   ) : (item.selectedOptionIds || []).length ? (
@@ -172,12 +173,12 @@ export const ResultDetailPage = () => {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-1 italic text-slate-500 dark:text-slate-400">No answer submitted</p>
+                    <p className="mt-1 text-slate-500 dark:text-slate-400">No answer submitted</p>
                   )}
                 </div>
 
                 <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
-                  <p className="text-xs font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Correct answer</p>
+                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Correct answer</p>
                   {item.numericAnswer !== null && item.numericAnswer !== undefined ? (
                     <p className="mt-1 font-mono text-emerald-900 dark:text-emerald-100">{item.numericAnswer}</p>
                   ) : (item.correctOptionIds || []).length ? (
@@ -187,7 +188,7 @@ export const ResultDetailPage = () => {
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-1 italic text-slate-500 dark:text-slate-400">Not available</p>
+                    <p className="mt-1 text-slate-500 dark:text-slate-400">Not available</p>
                   )}
                 </div>
               </div>

@@ -13,7 +13,11 @@ test.describe('Admin Workspace & User Management Suite', () => {
 
   test('admin dashboard and platform overview statistics', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Platform overview' })).toBeVisible();
-    await expect(page.locator('text=Admin workspace')).toBeVisible();
+    const menu = page.getByRole('button', { name: 'Open navigation' });
+    const mobile = await menu.isVisible();
+    if (mobile) await menu.click();
+    await expect(page.getByRole('navigation').getByText(/Admin workspace/i)).toBeVisible();
+    if (mobile) await page.keyboard.press('Escape');
     await expect(page.getByRole('heading', { name: 'Newest accounts' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Exam health' })).toBeVisible();
 

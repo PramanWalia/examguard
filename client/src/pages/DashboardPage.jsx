@@ -1,3 +1,5 @@
+import { CalendarDays, ChevronRight, FilePlus2, Library, Plus } from 'lucide-react';
+import { LiveExam } from '../components/LiveExam';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 
@@ -7,9 +9,9 @@ import { EmptyState, ErrorState } from '../components/States';
 import { Avatar, Badge, PageHeader, StatCard } from '../components/ui';
 import { useAuthStore } from '../store/authStore';
 import { getApiError } from '../utils/errors';
-import { formatDateTime, formatDuration, phaseMeta, statusMeta } from '../utils/format';
+import { formatDate, formatTime, formatDuration, phaseMeta } from '../utils/format';
 
-const TeacherDashboard = ({ user }) => {
+const TeacherDashboard = () => {
   const query = useQuery({
     queryKey: ['teacher-exams', 'dashboard'],
     queryFn: async () => {
@@ -33,28 +35,27 @@ const TeacherDashboard = ({ user }) => {
               Question bank
             </Link>
             <Link className="btn-primary" to="/exams/new">
-              <span aria-hidden="true">＋</span> New exam
+              <Plus /> New exam
             </Link>
           </>
         }
-        description={`Good to see you, ${user?.name?.split(' ')[0] || 'teacher'}. Here is what is happening across your assessments.`}
-        kicker="Teacher workspace"
+        description={new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(new Date())}
         title="Overview"
       />
 
       {query.isError && <ErrorState message={getApiError(query.error).message} onRetry={query.refetch} />}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard hint="Scheduled and running" label="Live now" value={query.isPending ? '—' : summary.live ?? live.length} />
-        <StatCard hint="Published in the future" label="Upcoming" value={query.isPending ? '—' : summary.upcoming ?? upcoming.length} />
-        <StatCard hint="Across all your exams" label="Published" value={query.isPending ? '—' : summary.published ?? 0} />
-        <StatCard hint="Saved but unpublished" label="Drafts" value={query.isPending ? '—' : summary.draft ?? 0} />
+      <div className="summary-grid">
+        <StatCard label="Live now" value={query.isPending ? '—' : summary.live ?? live.length} />
+        <StatCard label="Upcoming" value={query.isPending ? '—' : summary.upcoming ?? upcoming.length} />
+        <StatCard label="Published" value={query.isPending ? '—' : summary.published ?? 0} />
+        <StatCard label="Drafts" value={query.isPending ? '—' : summary.draft ?? 0} />
       </div>
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(17rem,1fr)]">
         <section>
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-slate-950 dark:text-white">Recent exams</h2>
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Recent exams</h2>
             <Link className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300" to="/exams">
               View all
             </Link>
@@ -68,32 +69,29 @@ const TeacherDashboard = ({ user }) => {
                   Build your first exam
                 </Link>
               }
-              icon="▣"
-              message="Create a draft, add questions from your bank, then publish when the timing is right."
+              message="Start a draft, add questions, and choose an exam window."
               title="No exams yet"
             />
           )}
 
           {recent.length > 0 && (
-            <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+            <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
               {recent.map((exam) => {
                 const phase = phaseMeta(exam.phase);
                 return (
                   <Link
-                    className="block p-4 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 sm:p-5"
+                    className="flex flex-wrap items-center gap-3 px-5 py-5 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 sm:gap-4"
                     key={exam.id}
                     to={`/exams/${exam.id}`}
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-semibold text-slate-950 dark:text-white">{exam.title}</p>
-                      <div className="flex items-center gap-2">
-                        <Badge tone={exam.status === 'draft' ? 'slate' : 'brand'}>{statusMeta(exam.status).label}</Badge>
-                        <Badge tone={phase.tone}>{phase.label}</Badge>
-                      </div>
+                    <div className="min-w-0 flex-[1_1_12rem]">
+                      <p className="font-medium text-slate-950 dark:text-white">{exam.title}</p>
+                      <p className="mt-1 text-[13px] leading-5 text-slate-500 dark:text-slate-400">
+                        {formatDate(exam.startAt)} · {formatTime(exam.startAt)} · {formatDuration(exam.durationMinutes)} · {exam.itemCount ?? 0} questions
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                      {formatDateTime(exam.startAt)} · {formatDuration(exam.durationMinutes)} · {exam.itemCount ?? 0} questions
-                    </p>
+                    <Badge tone={phase.tone}>{phase.label}</Badge>
+                    <ChevronRight className="hidden text-slate-400 sm:block" />
                   </Link>
                 );
               })}
@@ -101,45 +99,35 @@ const TeacherDashboard = ({ user }) => {
           )}
         </section>
 
-        <aside className="space-y-4">
-          <div className="panel">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Live right now</h2>
-            {query.isPending && <div className="skeleton mt-3 h-20" />}
+        <aside className="space-y-6">
+          <section aria-label="Live exams" className="space-y-3">
+            {query.isPending && <div className="skeleton h-48" />}
             {query.isSuccess && live.length === 0 && (
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">No exam is currently running.</p>
+              <div className="panel">
+                <h2 className="font-semibold">Live exams</h2>
+                <p className="mt-2 muted">No exams in progress</p>
+              </div>
             )}
-            <div className="mt-3 space-y-3">
-              {live.map((exam) => (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-900 dark:bg-emerald-950/30" key={exam.id}>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{exam.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">Ends {formatDateTime(exam.endAt)}</p>
-                  <div className="mt-2 flex gap-2">
-                    <Link className="btn-secondary btn-sm" to={`/exams/${exam.id}/monitor`}>
-                      Monitor
-                    </Link>
-                    <Link className="btn-ghost btn-sm" to={`/exams/${exam.id}`}>
-                      Details
-                    </Link>
-                  </div>
-                </div>
+            {live.map((exam) => (
+              <LiveExam key={exam.id} exam={exam} onExpire={() => query.refetch()} />
+            ))}
+          </section>
+          <section>
+            <h2 className="mb-3 text-lg font-semibold">Quick actions</h2>
+            <div className="card divide-y divide-slate-100 px-3 py-1 dark:divide-slate-800">
+              {[
+                [Library, 'Browse questions', '/questions'],
+                [FilePlus2, 'Build a new exam', '/exams/new'],
+                [CalendarDays, 'Manage schedule', '/exams'],
+              ].map(([Icon, label, to]) => (
+                <Link className="flex items-center gap-3 px-2 py-3 text-sm hover:text-brand-700 dark:hover:text-brand-300" key={to} to={to}>
+                  <Icon className="text-slate-500 dark:text-slate-400" />
+                  {label}
+                  <ChevronRight className="ml-auto text-slate-400" />
+                </Link>
               ))}
             </div>
-          </div>
-
-          <div className="panel">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Quick actions</h2>
-            <div className="mt-3 grid gap-2">
-              <Link className="btn-secondary justify-start" to="/questions">
-                Browse the question bank
-              </Link>
-              <Link className="btn-secondary justify-start" to="/exams/new">
-                Build a new exam
-              </Link>
-              <Link className="btn-secondary justify-start" to="/exams">
-                Manage exam schedule
-              </Link>
-            </div>
-          </div>
+          </section>
         </aside>
       </div>
     </section>
@@ -173,12 +161,11 @@ const AdminDashboard = () => {
             Manage users
           </Link>
         }
-        description="Platform-wide accounts and assessment activity."
-        kicker="Admin workspace"
+        description="Accounts and exams across ExamGuard"
         title="Platform overview"
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="summary-grid">
         <StatCard hint={`${summary.roleCounts?.student ?? 0} students`} label="Total users" value={usersQuery.isPending ? '—' : summary.total ?? 0} />
         <StatCard hint="Can sign in today" label="Active accounts" value={usersQuery.isPending ? '—' : summary.active ?? 0} />
         <StatCard hint="Created by teachers" label="Exams" value={examsQuery.isPending ? '—' : examSummary.total ?? 0} />
@@ -188,7 +175,7 @@ const AdminDashboard = () => {
       <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="panel">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-950 dark:text-white">Newest accounts</h2>
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Newest accounts</h2>
             <Link className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300" to="/users">
               View all
             </Link>
@@ -212,7 +199,7 @@ const AdminDashboard = () => {
         </div>
 
         <div className="panel">
-          <h2 className="text-lg font-bold text-slate-950 dark:text-white">Exam health</h2>
+          <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Exam health</h2>
           <dl className="mt-4 space-y-4">
             {[
               ['Published', examSummary.published ?? 0],
@@ -222,7 +209,7 @@ const AdminDashboard = () => {
             ].map(([label, value]) => (
               <div className="flex items-center justify-between gap-3" key={label}>
                 <dt className="text-sm text-slate-600 dark:text-slate-400">{label}</dt>
-                <dd className="text-lg font-bold text-slate-950 dark:text-white">{examsQuery.isPending ? '—' : value}</dd>
+                <dd className="text-lg font-semibold text-slate-950 dark:text-white">{examsQuery.isPending ? '—' : value}</dd>
               </div>
             ))}
           </dl>
@@ -239,7 +226,7 @@ export const DashboardPage = () => {
   const user = useAuthStore((state) => state.user);
   if (user?.role === 'student') return <StudentExamsPanel />;
   if (user?.role === 'admin') return <AdminDashboard />;
-  return <TeacherDashboard user={user} />;
+  return <TeacherDashboard />;
 };
 
 export default DashboardPage;

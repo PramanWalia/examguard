@@ -1,3 +1,4 @@
+import { X, GripVertical, Check } from 'lucide-react';
 import { useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -122,11 +123,11 @@ export const SortableQuestion = ({ item, index, onRemove }) => {
         {...attributes}
         {...listeners}
       >
-        ⠿
+        <GripVertical />
       </button>
       <div className="min-w-0 flex-1">
         <p className="line-clamp-2 text-sm font-medium text-slate-900 dark:text-slate-100">
-          <span className="mr-1.5 text-xs font-bold text-slate-400">{index + 1}.</span>
+          <span className="mr-1.5 text-xs font-semibold text-slate-400">{index + 1}.</span>
           {item.prompt}
         </p>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -164,7 +165,7 @@ export const SortableQuestion = ({ item, index, onRemove }) => {
         onClick={() => onRemove(item.questionId)}
         type="button"
       >
-        ✕
+        <X />
       </button>
     </li>
   );
@@ -270,11 +271,11 @@ export const ExamStepNav = ({ step, onSelectStep }) => (
           >
             <span
               className={cn(
-                'grid h-5 w-5 place-items-center rounded-full text-[10px]',
+                'grid h-5 w-5 place-items-center rounded-full text-xs',
                 state === 'current' ? 'bg-white/20' : 'bg-slate-200 dark:bg-slate-700',
               )}
             >
-              {state === 'done' ? '✓' : item.id}
+              {state === 'done' ? <Check /> : item.id}
             </span>
             <span className="whitespace-nowrap">{item.label}</span>
           </button>
@@ -297,7 +298,7 @@ export const ExamReviewPanel = ({
   resultMode,
 }) => (
   <div className="panel">
-    <h2 className="text-lg font-bold text-slate-950 dark:text-white">Review before you publish</h2>
+    <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Review before you publish</h2>
     <dl className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
       {[
         ['Title', title || 'Untitled exam'],

@@ -1,3 +1,4 @@
+import { ArrowRight, Mail, LockKeyhole } from 'lucide-react';
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -27,7 +28,7 @@ export const LoginPage = () => {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(loginSchema), mode: 'onBlur' });
+  } = useForm({ resolver: zodResolver(loginSchema), mode: 'onSubmit' });
 
   const onSubmit = async (values) => {
     setServerError('');
@@ -50,7 +51,7 @@ export const LoginPage = () => {
 
   return (
     <AuthShell
-      description="Pick up your exams, question bank, and results from one secure workspace."
+      description="Access your exams, question bank, and results"
       footer={
         <p>
           New to ExamGuard?{' '}
@@ -59,25 +60,29 @@ export const LoginPage = () => {
           </Link>
         </p>
       }
-      kicker="Welcome back"
-      title="Sign in to continue."
+      title="Sign in"
     >
-      <form className="space-y-4" noValidate onSubmit={handleSubmit(onSubmit)}>
+      <form className="space-y-5" noValidate onSubmit={handleSubmit(onSubmit)}>
         <Field error={errors.email?.message} htmlFor="email" label="Email address">
-          <Input
-            autoComplete="email"
-            id="email"
-            placeholder="you@example.com"
-            type="email"
-            {...register('email')}
-          />
+          <div className="relative">
+            <Mail className="pointer-events-none absolute inset-y-0 left-4 my-auto text-slate-500 dark:text-slate-400" />
+            <Input
+              className="h-12 pl-12 text-base sm:text-[15px]"
+              autoComplete="email"
+              id="email"
+              placeholder="you@example.com"
+              type="email"
+              {...register('email')}
+            />
+          </div>
         </Field>
 
         <Field error={errors.password?.message} htmlFor="password" label="Password">
           <div className="relative">
+            <LockKeyhole className="pointer-events-none absolute inset-y-0 left-4 my-auto text-slate-500 dark:text-slate-400" />
             <Input
               autoComplete="current-password"
-              className="pr-16"
+              className="h-12 pl-12 pr-24 text-base sm:text-[15px]"
               id="password"
               placeholder="Your password"
               type={showPassword ? 'text' : 'password'}
@@ -97,11 +102,10 @@ export const LoginPage = () => {
 
         {serverError && <InlineError>{serverError}</InlineError>}
 
-        <button className="btn-primary w-full" disabled={isLoading} type="submit">
-          {isLoading ? 'Signing in…' : 'Sign in'}
+        <button className="btn-primary h-12 w-full text-[15px]" disabled={isLoading} type="submit">
+          {isLoading ? 'Signing in…' : <>Sign in <ArrowRight /></>}
         </button>
       </form>
-
     </AuthShell>
   );
 };

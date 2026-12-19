@@ -84,11 +84,10 @@ export const AdminUsersPage = () => {
     <section>
       <PageHeader
         description="Search accounts, approve pending teacher registrations, and manage role or batch access."
-        kicker="Admin"
         title="Users"
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="summary-grid">
         <StatCard
           hint={`${summary.roleCounts?.student ?? 0} students`}
           label="Total users"
@@ -195,7 +194,7 @@ export const AdminUsersPage = () => {
         <ErrorState message={getApiError(query.error).message} onRetry={query.refetch} />
       )}
       {query.isSuccess && rows.length === 0 && (
-        <EmptyState icon="☷" message="No accounts match these filters." title="No users found" />
+        <EmptyState message="No accounts match these filters." title="No users found" />
       )}
 
       {rows.length > 0 && (

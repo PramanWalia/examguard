@@ -1,3 +1,4 @@
+import { Inbox } from 'lucide-react';
 import { cn } from '../utils/cn';
 
 export const LoadingState = ({ label = 'Loading', rows = 3 }) => (
@@ -21,7 +22,7 @@ export const LoadingState = ({ label = 'Loading', rows = 3 }) => (
   </div>
 );
 
-export const EmptyState = ({ icon = '□', title, message, action, className }) => (
+export const EmptyState = ({ title, message, action, className }) => (
   <section
     className={cn(
       'flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center dark:border-slate-700 dark:bg-slate-900/50',
@@ -29,9 +30,9 @@ export const EmptyState = ({ icon = '□', title, message, action, className }) 
     )}
   >
     <span aria-hidden="true" className="mb-3 text-3xl text-slate-400 dark:text-slate-500">
-      {icon}
+      <Inbox />
     </span>
-    <h2 className="text-balance text-lg font-bold text-slate-900 dark:text-white">{title}</h2>
+    <h2 className="text-balance text-lg font-semibold text-slate-900 dark:text-white">{title}</h2>
     {message && <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600 dark:text-slate-400">{message}</p>}
     {action && <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div>}
   </section>
@@ -50,7 +51,7 @@ export const ErrorState = ({
     )}
     role="alert"
   >
-    <h2 className="font-bold">{title}</h2>
+    <h2 className="font-semibold">{title}</h2>
     <p className="mt-1 text-sm leading-6 opacity-90">{message}</p>
     {onRetry && (
       <button className="btn-secondary btn-sm mt-3 border-red-300 dark:border-red-800" onClick={onRetry} type="button">

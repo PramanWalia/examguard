@@ -1,3 +1,4 @@
+import { Eye, EyeOff, X } from 'lucide-react';
 import { forwardRef, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -5,27 +6,29 @@ import { cn } from '../utils/cn';
 import { initials } from '../utils/format';
 
 export const PageHeader = ({ kicker, title, description, actions, children }) => (
-  <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-    <div className="min-w-0">
-      {kicker && <p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">{kicker}</p>}
-      <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">{title}</h1>
-      {description && <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">{description}</p>}
+  <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+    <div className="min-w-0 flex-[1_1_18rem]">
+      {kicker && <p className="mb-2 text-[13px] font-medium text-brand-700 dark:text-brand-300">{kicker}</p>}
+      <h1 className="text-balance font-display text-4xl font-medium leading-tight text-slate-950 dark:text-white sm:text-[40px]">{title}</h1>
+      {description && <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">{description}</p>}
       {children}
     </div>
-    {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+    {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
   </header>
 );
 
+const badgeClasses = {
+  slate: 'badge-slate', green: 'badge-green', amber: 'badge-amber',
+  red: 'badge-red', brand: 'badge-brand',
+};
+
 export const Badge = ({ tone = 'slate', children, className }) => (
-  <span className={cn(`badge-${tone}`, className)}>{children}</span>
+  <span className={cn(badgeClasses[tone] || badgeClasses.slate, className)}>{children}</span>
 );
 
-export const StatCard = ({ label, value, hint, icon, tone = 'brand' }) => (
+export const StatCard = ({ label, value, hint }) => (
   <div className="stat-card">
-    <div className="flex items-start justify-between gap-2">
-      <p className="stat-label">{label}</p>
-      {icon && <span className={`rounded-lg bg-${tone}-50 p-1.5 text-${tone}-700 dark:bg-${tone}-950/50 dark:text-${tone}-300`}>{icon}</span>}
-    </div>
+    <p className="stat-label">{label}</p>
     <p className="stat-value">{value}</p>
     {hint && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
   </div>
@@ -35,8 +38,8 @@ export const Avatar = ({ name, size = 'md' }) => (
   <span
     aria-hidden="true"
     className={cn(
-      'inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-800 dark:bg-brand-950 dark:text-brand-200',
-      size === 'sm' ? 'h-8 w-8 text-[11px]' : size === 'lg' ? 'h-12 w-12 text-base' : 'h-10 w-10 text-xs',
+      'inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-800 dark:bg-brand-950 dark:text-brand-200',
+      size === 'sm' ? 'h-8 w-8 text-xs' : size === 'lg' ? 'h-12 w-12 text-base' : 'h-10 w-10 text-xs',
     )}
   >
     {initials(name)}
@@ -172,7 +175,7 @@ export const Modal = ({ open, onClose, title, description, children, footer, siz
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-950 dark:text-white" id={titleId}>{title}</h2>
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-white" id={titleId}>{title}</h2>
             {description && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{description}</p>}
           </div>
           <button
@@ -181,7 +184,7 @@ export const Modal = ({ open, onClose, title, description, children, footer, siz
             onClick={onClose}
             type="button"
           >
-            ✕
+            <X />
           </button>
         </div>
         {children}
@@ -247,7 +250,7 @@ export const Tabs = ({ tabs, value, onChange }) => (
         type="button"
       >
         {tab.label}
-        {tab.count !== undefined && <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] dark:bg-slate-700">{tab.count}</span>}
+        {tab.count !== undefined && <span className="rounded-full bg-slate-200 px-1.5 py-0.5 text-xs dark:bg-slate-700">{tab.count}</span>}
       </button>
     ))}
   </div>
@@ -269,7 +272,7 @@ export const ProgressBar = ({ value, max = 100, label }) => {
         <span>{Math.round(percent)}%</span>
       </div>
       <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-        <div className="h-full rounded-full bg-brand-600 transition-[width] duration-300" style={{ width: `${percent}%` }} />
+        <div className="h-full rounded-full bg-brand-600 " style={{ width: `${percent}%` }} />
       </div>
     </div>
   );
@@ -281,38 +284,4 @@ export const CopyButton = ({ value, onCopy, label = 'Copy' }) => (
   </button>
 );
 
-export const EyeIcon = ({ className = 'h-4 w-4' }) => (
-  <svg
-    aria-hidden="true"
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth="2"
-    viewBox="0 0 24 24"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-    <circle cx="12" cy="12" r="3" />
-  </svg>
-);
-
-export const EyeOffIcon = ({ className = 'h-4 w-4' }) => (
-  <svg
-    aria-hidden="true"
-    className={className}
-    fill="none"
-    stroke="currentColor"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    strokeWidth="2"
-    viewBox="0 0 24 24"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-    <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
-    <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
-    <line x1="2" x2="22" y1="2" y2="22" />
-  </svg>
-);
+export { Eye as EyeIcon, EyeOff as EyeOffIcon };

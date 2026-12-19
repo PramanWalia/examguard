@@ -157,7 +157,7 @@ test.describe('Student Examination & Proctoring Suite', () => {
     await expect(page.getByRole('heading', { name: 'Proctoring signal recorded' })).not.toBeVisible();
 
     // Review & Submit modal
-    const reviewBtn = page.locator('button:has-text("Review & submit")').first();
+    const reviewBtn = page.getByRole('button', { name: 'Review & submit' }).first();
     await reviewBtn.click();
     await expect(page.getByRole('heading', { name: 'Submit this attempt?' })).toBeVisible();
 

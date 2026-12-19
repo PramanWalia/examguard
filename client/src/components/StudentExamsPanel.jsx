@@ -1,3 +1,4 @@
+import { CalendarDays, Timer, Plus, Radio } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
@@ -5,8 +6,9 @@ import toast from 'react-hot-toast';
 
 import apiClient, { unwrap, unwrapMeta } from '../api/client';
 import { useCountdown } from '../hooks/useCountdown';
+import { cn } from '../utils/cn';
 import { getApiError } from '../utils/errors';
-import { formatDateTime, formatDuration, formatSeconds } from '../utils/format';
+import { formatDate, formatDateTime, formatDuration, formatSeconds, formatTime } from '../utils/format';
 import { EmptyState, ErrorState, InlineError } from './States';
 import { Badge, Modal, PageHeader } from './ui';
 
@@ -26,124 +28,94 @@ const availabilityBadge = (exam) => {
   return { tone: 'slate', label: exam.availability || 'Unavailable' };
 };
 
-const LiveWindowCountdown = ({ endAt, onReachEnded }) => {
-  const { remainingSeconds } = useCountdown(endAt, {
-    enabled: true,
-    onExpire: onReachEnded,
-  });
-
-  const isUrgent = remainingSeconds <= 300;
-
+const WindowCountdown = ({ endAt, startAt, onChange }) => {
+  const { remainingSeconds } = useCountdown(endAt || startAt, { onExpire: onChange });
+  const urgent = endAt && remainingSeconds <= 300;
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
-        isUrgent
-          ? 'border-red-300 bg-red-50 text-red-900 dark:border-red-700/60 dark:bg-red-950/40 dark:text-red-200'
-          : 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700/60 dark:bg-emerald-950/40 dark:text-emerald-200'
-      }`}
-    >
-      <span className="relative flex h-2 w-2">
-        <span
-          className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
-            isUrgent ? 'bg-red-400' : 'bg-emerald-400'
-          }`}
-        ></span>
-        <span
-          className={`relative inline-flex h-2 w-2 rounded-full ${
-            isUrgent ? 'bg-red-500' : 'bg-emerald-500'
-          }`}
-        ></span>
-      </span>
-      <span>
-        Closes in: <span className="font-mono tabular-nums font-bold">{formatSeconds(remainingSeconds)}</span>
-      </span>
-    </span>
-  );
-};
-
-const UpcomingCountdown = ({ startAt, onReachLive }) => {
-  const { remainingSeconds } = useCountdown(startAt, {
-    enabled: true,
-    onExpire: onReachLive,
-  });
-
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200">
-      <span className="relative flex h-2 w-2">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75"></span>
-        <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500"></span>
-      </span>
-      <span>Starts in: <span className="font-mono tabular-nums font-bold">{formatSeconds(remainingSeconds)}</span></span>
+    <span className={`inline-flex items-center gap-2 text-[13px] ${urgent ? 'text-amber-200' : endAt ? 'text-brand-100' : 'text-slate-600 dark:text-slate-300'}`}>
+      <Timer />
+      {endAt ? 'Closes in' : 'Starts in'} <span className="font-semibold">{formatSeconds(remainingSeconds)}</span>
     </span>
   );
 };
 
 const ExamCard = ({ exam, onInvalidate }) => {
   const badge = availabilityBadge(exam);
+  const live = exam.availability === 'live' && exam.attemptStatus !== 'submitted';
+  const startButton = live ? 'btn bg-brand-100 text-brand-950 hover:bg-white' : 'btn-primary';
+  const sameDay = formatDate(exam.startAt) === formatDate(exam.endAt);
 
   return (
-    <article className="card flex flex-col p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="text-balance text-base font-bold text-slate-950 dark:text-white">{exam.title}</h3>
+    <article className={cn(
+      'flex min-w-0 flex-col p-5 sm:p-6',
+      live ? 'rounded-xl bg-brand-900 text-white dark:bg-brand-950 dark:ring-1 dark:ring-brand-800' : 'card',
+    )}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-[1_1_12rem]">
+          <h3 className="text-balance text-lg font-medium">{exam.title}</h3>
           {exam.description && (
-            <p className="mt-1 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{exam.description}</p>
+            <p className={cn("mt-1 line-clamp-2 text-sm leading-6", live ? "text-brand-100" : "text-slate-600 dark:text-slate-400")}>{exam.description}</p>
           )}
         </div>
-        <Badge tone={badge.tone}>{badge.label}</Badge>
+        {live ? (
+          <span className="flex items-center gap-2 text-[13px] text-brand-100"><Radio />{badge.label}</span>
+        ) : <Badge tone={badge.tone}>{badge.label}</Badge>}
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+      <dl className={cn(
+        'my-5 grid grid-cols-2 gap-3 border-y py-4 text-xs min-[380px]:grid-cols-4 sm:text-[13px]',
+        live ? 'border-white/20 text-brand-100 [&_dd]:text-white' : 'border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400',
+      )}>
         <div>
-          <dt className="text-slate-500 dark:text-slate-400">Duration</dt>
-          <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">{formatDuration(exam.durationMinutes)}</dd>
+          <dt>Duration</dt>
+          <dd className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{formatDuration(exam.durationMinutes)}</dd>
         </div>
         <div>
-          <dt className="text-slate-500 dark:text-slate-400">Questions</dt>
-          <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">{exam.itemCount ?? '—'}</dd>
+          <dt>Questions</dt>
+          <dd className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{exam.itemCount ?? '—'}</dd>
         </div>
         <div>
-          <dt className="text-slate-500 dark:text-slate-400">Total marks</dt>
-          <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">{exam.totalMarks ?? '—'}</dd>
+          <dt>Total marks</dt>
+          <dd className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{exam.totalMarks ?? '—'}</dd>
         </div>
         <div>
-          <dt className="text-slate-500 dark:text-slate-400">Pass mark</dt>
-          <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-200">
+          <dt>Pass mark</dt>
+          <dd className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
             {exam.policy?.passPercentage !== undefined ? `${exam.policy.passPercentage}%` : '—'}
           </dd>
         </div>
       </dl>
 
-      <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-        Window: {formatDateTime(exam.startAt)} – {formatDateTime(exam.endAt)}
+      <p className={cn('mt-auto flex items-center gap-2 text-[13px] leading-5', live ? 'text-brand-100' : 'text-slate-600 dark:text-slate-400')}>
+        <CalendarDays /> {formatDateTime(exam.startAt)} – {sameDay ? formatTime(exam.endAt) : formatDateTime(exam.endAt)}
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
         {!exam.canResume && exam.availability === 'live' && exam.canStart && (
           <div className="flex flex-wrap items-center gap-2">
-            <Link className="btn-primary btn-sm" to={`/exams/${exam.id}/instructions`}>
+            <Link className={startButton} to={`/exams/${exam.id}/instructions`}>
               Start exam
             </Link>
-            <LiveWindowCountdown endAt={exam.endAt} onReachEnded={onInvalidate} />
+            <WindowCountdown endAt={exam.endAt} onChange={onInvalidate} />
           </div>
         )}
         {exam.canResume && exam.availability === 'live' && (
           <div className="flex flex-wrap items-center gap-2">
-            <Link className="btn-primary btn-sm" to={`/attempts/${exam.attemptId}`}>
+            <Link className={startButton} to={`/attempts/${exam.attemptId}`}>
               Resume attempt
             </Link>
-            <LiveWindowCountdown endAt={exam.endAt} onReachEnded={onInvalidate} />
+            <WindowCountdown endAt={exam.endAt} onChange={onInvalidate} />
           </div>
         )}
         {exam.canResume && exam.availability !== 'live' && (
-          <Link className="btn-primary btn-sm" to={`/attempts/${exam.attemptId}`}>
+          <Link className={startButton} to={`/attempts/${exam.attemptId}`}>
             Resume attempt
           </Link>
         )}
         {exam.availability === 'upcoming' && !exam.attemptStatus && (
           <div className="flex flex-wrap items-center gap-2">
-            <UpcomingCountdown startAt={exam.startAt} onReachLive={onInvalidate} />
-            <span className="text-xs text-slate-400 dark:text-slate-500">
+            <WindowCountdown startAt={exam.startAt} onChange={onInvalidate} />
+            <span className="text-xs text-slate-500 dark:text-slate-400">
               Opens {formatDateTime(exam.startAt)}
             </span>
           </div>
@@ -198,7 +170,7 @@ const JoinCodeForm = ({ onJoined }) => {
       <input
         autoComplete="off"
         autoFocus
-        className="input font-mono text-lg uppercase tracking-[0.18em]"
+        className="input font-mono text-lg uppercase tracking-wide"
         id="join-code"
         maxLength={32}
         onChange={(event) => setCode(event.target.value.toUpperCase())}
@@ -220,7 +192,7 @@ export const StudentExamsPanel = ({
   heading = true,
   initialTab = 'all',
   title = 'My exams',
-  description = 'Everything assigned to your batch, plus exams you join with a code.',
+  description = 'Exams assigned to you or joined with a code',
 }) => {
   const [tab, setTab] = useState(initialTab);
   const [joinOpen, setJoinOpen] = useState(false);
@@ -244,7 +216,11 @@ export const StudentExamsPanel = ({
   );
 
   const visible = useMemo(() => {
-    if (tab === 'all') return rows;
+    if (tab === 'all') {
+      const priority = (exam) => exam.attemptStatus === 'submitted' ? 2
+        : exam.availability === 'live' ? 0 : exam.availability === 'upcoming' ? 1 : 2;
+      return [...rows].sort((a, b) => priority(a) - priority(b));
+    }
     if (tab === 'past') return rows.filter((exam) => exam.availability === 'ended' || exam.attemptStatus === 'submitted');
     if (tab === 'live') return rows.filter((exam) => exam.availability === 'live' && exam.attemptStatus !== 'submitted');
     return rows.filter((exam) => exam.availability === tab);
@@ -256,16 +232,15 @@ export const StudentExamsPanel = ({
         <PageHeader
           actions={
             <button className="btn-secondary" onClick={() => setJoinOpen(true)} type="button">
-              <span aria-hidden="true">＋</span> Join with code
+              <Plus /> Join with code
             </button>
           }
           description={description}
-          kicker="Student"
           title={title}
         />
       )}
 
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="summary-grid mb-5">
         <div className="stat-card">
           <p className="stat-label">Live now</p>
           <p className="stat-value">{counts.live}</p>
@@ -285,14 +260,14 @@ export const StudentExamsPanel = ({
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div aria-label="Exam filters" className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 dark:bg-slate-900" role="tablist">
+        <div aria-label="Exam filters" className="flex w-full justify-between gap-1 overflow-x-auto sm:justify-start border-b border-slate-200 dark:border-slate-800 sm:gap-4" role="tablist">
           {tabs.map((item) => (
             <button
               aria-selected={tab === item.value}
-              className={`min-h-10 shrink-0 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
+              className={`min-h-11 shrink-0 border-b-2 px-1 text-[13px] font-medium sm:px-2 sm:text-sm transition-colors ${
                 tab === item.value
-                  ? 'bg-white text-slate-950 shadow-sm dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
+                  ? 'border-brand-600 text-brand-700 dark:border-brand-300 dark:text-brand-200'
+                  : 'border-transparent text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
               }`}
               key={item.value}
               onClick={() => setTab(item.value)}
@@ -300,7 +275,7 @@ export const StudentExamsPanel = ({
               type="button"
             >
               {item.label}
-              <span className="ml-1.5 rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] dark:bg-slate-700">{counts[item.value]}</span>
+              <span className="ml-1 text-xs opacity-80 sm:ml-2">{counts[item.value]}</span>
             </button>
           ))}
         </div>
@@ -312,7 +287,7 @@ export const StudentExamsPanel = ({
       </div>
 
       {query.isPending && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-5 xl:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
             <div className="skeleton h-56" key={index} />
           ))}
@@ -323,7 +298,6 @@ export const StudentExamsPanel = ({
 
       {query.isSuccess && visible.length === 0 && (
         <EmptyState
-          icon="▣"
           message={
             rows.length === 0
               ? 'No exams are assigned to your batch yet. Ask your teacher for a join code.'
@@ -334,7 +308,7 @@ export const StudentExamsPanel = ({
       )}
 
       {query.isSuccess && visible.length > 0 && (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-5 xl:grid-cols-2">
           {visible.map((exam) => (
             <ExamCard
               exam={exam}

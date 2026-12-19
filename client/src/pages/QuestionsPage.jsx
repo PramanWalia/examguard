@@ -1,3 +1,4 @@
+import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -102,12 +103,11 @@ export const QuestionsPage = () => {
               Import CSV
             </button>
             <button className="btn-primary" onClick={openCreate} type="button">
-              <span aria-hidden="true">＋</span> New question
+              <Plus /> New question
             </button>
           </>
         }
-        description="Search, filter, and maintain the questions you can reuse in any exam."
-        kicker="Teacher"
+        description="Find and edit questions to use in your exams"
         title="Question bank"
       />
 
@@ -123,7 +123,7 @@ export const QuestionsPage = () => {
                 setPage(1);
                 setFilters((current) => ({ ...current, q: event.target.value }));
               }}
-              placeholder="Search prompt text…"
+              placeholder="Search questions"
               type="search"
               value={filters.q}
             />
@@ -239,7 +239,6 @@ export const QuestionsPage = () => {
               Create a question
             </button>
           }
-          icon="▤"
           message={
             hasFilters
               ? 'No questions match these filters. Try clearing them.'

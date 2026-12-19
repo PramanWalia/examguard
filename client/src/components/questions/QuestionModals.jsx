@@ -1,3 +1,4 @@
+import { X, Upload } from 'lucide-react';
 import { memo, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -361,7 +362,7 @@ export const QuestionFormModal = ({ open, onClose, question }) => {
                     onClick={() => removeOption(index)}
                     type="button"
                   >
-                    ✕
+                    <X />
                   </button>
                 </div>
               ))}
@@ -527,7 +528,7 @@ export const ImportModal = ({ open, onClose }) => {
 
         <label className="flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed border-slate-300 px-6 py-8 text-center transition-colors hover:border-brand-400 hover:bg-brand-50/40 dark:border-slate-700 dark:hover:border-brand-600 dark:hover:bg-brand-950/20">
           <span aria-hidden="true" className="text-2xl">
-            ⇪
+            <Upload />
           </span>
           <span className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
             {file ? file.name : 'Choose a CSV file'}
@@ -554,18 +555,18 @@ export const ImportModal = ({ open, onClose }) => {
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
-                <p className="text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-300">
+                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                   Created
                 </p>
-                <p className="text-2xl font-bold text-emerald-900 dark:text-emerald-100">
+                <p className="text-2xl font-semibold text-emerald-900 dark:text-emerald-100">
                   {result.createdCount}
                 </p>
               </div>
               <div className="rounded-xl bg-red-50 p-3 dark:bg-red-950/30">
-                <p className="text-xs font-semibold uppercase text-red-700 dark:text-red-300">
+                <p className="text-xs font-semibold text-red-700 dark:text-red-300">
                   Failed
                 </p>
-                <p className="text-2xl font-bold text-red-900 dark:text-red-100">
+                <p className="text-2xl font-semibold text-red-900 dark:text-red-100">
                   {result.failedCount}
                 </p>
               </div>

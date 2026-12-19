@@ -21,8 +21,8 @@ export class ErrorBoundary extends Component {
       return (
         <main className="grid min-h-screen place-items-center bg-slate-50 p-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
           <section className="card w-full max-w-md p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">ExamGuard</p>
-            <h1 className="mt-2 text-xl font-bold">Something went wrong</h1>
+            <p className="text-[13px] font-medium text-brand-700 dark:text-brand-300">ExamGuard</p>
+            <h1 className="mt-2 text-xl font-semibold">Something went wrong</h1>
             <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
               Your saved exam answers are still on the server. Reload this screen to continue.
             </p>

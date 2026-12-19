@@ -56,13 +56,13 @@ export const TeacherMonitorPage = () => {
         title="Live monitor"
       >
         <p className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span className="inline-block h-2 w-2 animate-pulse-soft rounded-full bg-emerald-500" />
+          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
           Auto-refreshing every 10 seconds
           {meta?.serverTime && <span>· server time {formatDateTime(meta.serverTime)}</span>}
         </p>
       </PageHeader>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="summary-grid">
         <StatCard hint="Eligible students" label="Not started" value={query.isPending ? '—' : counts.notStarted ?? 0} />
         <StatCard hint="Currently writing" label="In progress" value={query.isPending ? '—' : counts.inProgress ?? 0} />
         <StatCard hint="Attempts received" label="Submitted" value={query.isPending ? '—' : counts.submitted ?? 0} />
@@ -104,7 +104,7 @@ export const TeacherMonitorPage = () => {
       {query.isPending && <div className="skeleton h-64" />}
       {query.isError && <ErrorState message={getApiError(query.error).message} onRetry={query.refetch} />}
       {query.isSuccess && rows.length === 0 && (
-        <EmptyState icon="◷" message="No students match this filter yet." title="Nothing to show" />
+        <EmptyState message="No students match this filter yet." title="Nothing to show" />
       )}
 
       {rows.length > 0 && (
@@ -140,7 +140,7 @@ export const TeacherMonitorPage = () => {
                       <td>
                         {row.violationCount > 0 ? (
                           <details className="min-w-48">
-                            <summary className="cursor-pointer font-bold text-amber-700 dark:text-amber-300">
+                            <summary className="cursor-pointer font-semibold text-amber-700 dark:text-amber-300">
                               {row.violationCount} recorded
                             </summary>
                             <div className="mt-2 space-y-1.5 text-xs">

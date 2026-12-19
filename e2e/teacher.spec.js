@@ -12,13 +12,17 @@ test.describe('Teacher Assessment & Proctoring Suite', () => {
   });
 
   test('teacher dashboard and stat cards', async ({ page }) => {
-    await expect(page.locator('text=Teacher workspace')).toBeVisible();
+    const menu = page.getByRole('button', { name: 'Open navigation' });
+    const mobile = await menu.isVisible();
+    if (mobile) await menu.click();
+    await expect(page.getByRole('navigation').getByText(/Teacher workspace/i)).toBeVisible();
+    if (mobile) await page.keyboard.press('Escape');
     await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
     await page.checkCleanDom();
     await page.capture('teacher-dashboard-normal');
 
     // Quick action link to Question Bank
-    await page.locator('a:has-text("Browse the question bank"), a:has-text("Question bank"):visible').first().click();
+    await page.getByRole('link', { name: 'Browse questions' }).click();
     await expect(page).toHaveURL(/\/questions/);
   });
 
@@ -74,15 +78,15 @@ test.describe('Teacher Assessment & Proctoring Suite', () => {
     await page.locator('#exam-duration').fill('45');
 
     // Click Next -> Step 2
-    await page.locator('button:has-text("Next →")').first().click();
+    await page.getByRole('button', { name: 'Next', exact: true }).last().click();
     await expect(page.locator('text=Attempt rules')).toBeVisible();
 
     // Click Next -> Step 3
-    await page.locator('button:has-text("Next →")').first().click();
+    await page.getByRole('button', { name: 'Next', exact: true }).last().click();
     await expect(page.getByRole('heading', { name: 'Audience' })).toBeVisible();
 
     // Click Next -> Step 4
-    await page.locator('button:has-text("Next →")').first().click();
+    await page.getByRole('button', { name: 'Next', exact: true }).last().click();
     await expect(page.getByRole('heading', { name: 'Selected questions' })).toBeVisible();
 
     // Step 4: Add question from bank
@@ -92,7 +96,7 @@ test.describe('Teacher Assessment & Proctoring Suite', () => {
     }
 
     // Click Next -> Step 5
-    await page.locator('button:has-text("Next →")').first().click();
+    await page.getByRole('button', { name: 'Next', exact: true }).last().click();
     await expect(page.getByRole('heading', { name: 'Review before you publish' })).toBeVisible();
     await page.capture('exam-builder-review');
 

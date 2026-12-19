@@ -120,7 +120,7 @@ export const ExamOverviewPage = () => {
 
       {isDraft && (
         <div className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30">
-          <h2 className="font-bold text-amber-950 dark:text-amber-100">This exam is still a draft</h2>
+          <h2 className="font-semibold text-amber-950 dark:text-amber-100">This exam is still a draft</h2>
           <p className="mt-1 text-sm leading-6 text-amber-900/90 dark:text-amber-200/90">
             Students cannot see or join it. Publishing freezes question snapshots and generates a join code if enabled.
           </p>
@@ -132,7 +132,7 @@ export const ExamOverviewPage = () => {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="panel">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Schedule</h2>
+          <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">Schedule</h2>
           <dl className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
               <dt className="text-xs text-slate-500 dark:text-slate-400">Opens</dt>
@@ -154,7 +154,7 @@ export const ExamOverviewPage = () => {
 
           <div className="divider" />
 
-          <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Attempt rules</h2>
+          <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">Attempt rules</h2>
           <dl className="mt-3 grid gap-4 sm:grid-cols-2">
             <div>
               <dt className="text-xs text-slate-500 dark:text-slate-400">Pass mark</dt>
@@ -179,10 +179,10 @@ export const ExamOverviewPage = () => {
 
         <div className="space-y-5">
           <div className="panel">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Join code</h2>
+            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">Join code</h2>
             {exam.joinCode ? (
               <>
-                <p className="mt-2 font-mono text-2xl font-bold tracking-[0.12em] text-slate-950 dark:text-white">{exam.joinCode}</p>
+                <p className="mt-2 font-mono text-2xl font-semibold tracking-[0.12em] text-slate-950 dark:text-white">{exam.joinCode}</p>
                 <div className="mt-3">
                   <CopyButton onCopy={copy} value={exam.joinCode} />
                 </div>
@@ -198,7 +198,7 @@ export const ExamOverviewPage = () => {
           </div>
 
           <div className="panel">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Audience</h2>
+            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">Audience</h2>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {(exam.assignment?.batchIds || []).length ? (
                 exam.assignment.batchIds.map((batch) => <Badge key={batch} tone="slate">{batch}</Badge>)
@@ -212,7 +212,7 @@ export const ExamOverviewPage = () => {
           </div>
 
           <div className="panel">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Results</h2>
+            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">Results</h2>
             {exam.resultsReleasedAt ? (
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
                 Released {formatDateTime(exam.resultsReleasedAt)}

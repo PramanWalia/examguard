@@ -17,7 +17,7 @@ const Action = ({ children, onClick, danger = false }) => (
 );
 
 export const DevToolsPanel = () => {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [version, setVersion] = useState(0);
   const snapshot = mockSnapshot();
 
@@ -29,7 +29,7 @@ export const DevToolsPanel = () => {
   if (!open) {
     return (
       <button
-        className="fixed bottom-4 right-4 z-50 rounded-full bg-slate-900 px-4 py-3 text-xs font-bold text-white shadow-xl dark:bg-brand-600"
+        className="fixed bottom-4 right-4 z-50 rounded-lg bg-slate-900 px-3 py-2 text-xs font-medium text-white shadow-xl dark:bg-brand-600"
         onClick={() => setOpen(true)}
         type="button"
       >

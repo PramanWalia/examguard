@@ -1,63 +1,52 @@
+import { LayoutGrid, Users, Library, ClipboardList, ChartColumn, Menu, X, LogOut, Compass } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuthStore } from '../store/authStore';
 import { cn } from '../utils/cn';
+import { Brand } from './Brand';
 import { ConnectivityBanner } from './ConnectivityBanner';
 import { ThemeToggle } from './ThemeToggle';
 import { Avatar } from './ui';
 
 const linksByRole = {
   admin: [
-    { to: '/dashboard', label: 'Overview', icon: '▦' },
-    { to: '/users', label: 'Users', icon: '☷' },
+    { to: '/dashboard', label: 'Overview', icon: LayoutGrid },
+    { to: '/users', label: 'Users', icon: Users },
   ],
   teacher: [
-    { to: '/dashboard', label: 'Overview', icon: '▦' },
-    { to: '/questions', label: 'Question bank', icon: '▤' },
-    { to: '/exams', label: 'Exams', icon: '▣' },
+    { to: '/dashboard', label: 'Overview', icon: LayoutGrid },
+    { to: '/questions', label: 'Question bank', icon: Library },
+    { to: '/exams', label: 'Exams', icon: ClipboardList },
   ],
   student: [
-    { to: '/dashboard', label: 'My exams', icon: '▦' },
-    { to: '/exams/available', label: 'Explore exams', icon: '▣' },
-    { to: '/results', label: 'Results', icon: '▤' },
+    { to: '/dashboard', label: 'My exams', icon: LayoutGrid },
+    { to: '/exams/available', label: 'Explore exams', icon: Compass },
+    { to: '/results', label: 'Results', icon: ChartColumn },
   ],
 };
 
-const Brand = () => (
-  <NavLink className="flex items-center gap-2.5 rounded-xl focus-visible:outline-none" to="/dashboard">
-    <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 text-sm font-black text-white shadow-sm">
-      EG
-    </span>
-    <span>
-      <span className="block text-base font-bold tracking-tight text-slate-950 dark:text-white">ExamGuard</span>
-      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-        Secure assessment
-      </span>
-    </span>
-  </NavLink>
-);
-
-const NavigationLinks = ({ links, onNavigate }) => (
+const NavigationLinks = ({ links, onNavigate, role }) => (
   <nav aria-label="Main navigation" className="space-y-1">
-    {links.map((link) => (
+    <p className="pb-1 px-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+      <span className="capitalize">{role}</span> workspace
+    </p>
+    {links.map(({ to, label, icon: Icon }) => (
       <NavLink
         className={({ isActive }) =>
           cn(
-            'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors',
+            'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium lg:min-h-9 transition-colors',
             isActive
-              ? 'bg-brand-50 text-brand-800 dark:bg-brand-950/60 dark:text-brand-200'
+              ? 'bg-brand-50 text-brand-800 dark:bg-slate-800 dark:text-brand-200'
               : 'text-slate-600 hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white',
           )
         }
-        key={link.to}
+        key={to}
         onClick={onNavigate}
-        to={link.to}
+        to={to}
       >
-        <span aria-hidden="true" className="w-4 text-center text-base opacity-80">
-          {link.icon}
-        </span>
-        {link.label}
+        <Icon aria-hidden="true" />
+        {label}
       </NavLink>
     ))}
   </nav>
@@ -104,7 +93,7 @@ export const AppLayout = () => {
       </a>
       <ConnectivityBanner />
 
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95 lg:hidden">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden">
         <Brand />
         <div className="flex items-center gap-1">
           <ThemeToggle compact />
@@ -115,9 +104,7 @@ export const AppLayout = () => {
             onClick={() => setMobileOpen(true)}
             type="button"
           >
-            <span aria-hidden="true" className="text-lg">
-              ☰
-            </span>
+            <Menu />
           </button>
         </div>
       </header>
@@ -139,10 +126,10 @@ export const AppLayout = () => {
                 onClick={() => setMobileOpen(false)}
                 type="button"
               >
-                ×
+                <X />
               </button>
             </div>
-            <NavigationLinks links={links} onNavigate={() => setMobileOpen(false)} />
+            <NavigationLinks role={user?.role} links={links} onNavigate={() => setMobileOpen(false)} />
             <div className="mt-auto border-t border-slate-200 pt-4 dark:border-slate-800">
               <div className="mb-3 flex items-center gap-3 px-2">
                 <Avatar name={user?.name} size="sm" />
@@ -152,20 +139,20 @@ export const AppLayout = () => {
                 </div>
               </div>
               <ThemeToggle />
-              <button className="btn-ghost w-full justify-start" onClick={handleLogout} type="button">
-                <span aria-hidden="true">↩</span> Sign out
+              <button className="btn-ghost w-full justify-start px-3" onClick={handleLogout} type="button">
+                <LogOut /> Sign out
               </button>
             </div>
           </aside>
         </div>
       )}
 
-      <div className="lg:grid lg:min-h-[calc(100vh-1px)] lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen flex-col border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 lg:flex">
-          <div className="mb-7 px-1">
+      <div className="lg:grid lg:min-h-[calc(100vh-1px)] lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside className="sticky top-0 hidden h-screen flex-col overflow-y-auto border-r border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 lg:flex">
+          <div className="mb-10 mt-3 px-2">
             <Brand />
           </div>
-          <NavigationLinks links={links} />
+          <NavigationLinks role={user?.role} links={links} />
           <div className="mt-auto border-t border-slate-200 pt-4 dark:border-slate-800">
             <div className="mb-3 flex items-center gap-3 px-2">
               <Avatar name={user?.name} size="sm" />
@@ -175,8 +162,8 @@ export const AppLayout = () => {
               </div>
             </div>
             <ThemeToggle />
-            <button className="btn-ghost w-full justify-start" onClick={handleLogout} type="button">
-              <span aria-hidden="true">↩</span> Sign out
+            <button className="btn-ghost w-full justify-start px-3" onClick={handleLogout} type="button">
+              <LogOut /> Sign out
             </button>
           </div>
         </aside>

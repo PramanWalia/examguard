@@ -76,7 +76,7 @@ export const ResultsPage = () => {
         title="Results"
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="summary-grid">
         <StatCard hint="Submitted attempts" label="Results" value={query.isPending ? '—' : meta?.total ?? 0} />
         <StatCard hint="On this page" label="Passed" value={query.isPending ? '—' : passed} />
         <StatCard hint="On this page" label="Average" value={query.isPending ? '—' : formatPercent(average)} />
@@ -101,7 +101,6 @@ export const ResultsPage = () => {
       {query.isError && <ErrorState message={getApiError(query.error).message} onRetry={query.refetch} />}
       {query.isSuccess && rows.length === 0 && (
         <EmptyState
-          icon="▤"
           message={q ? 'No submitted attempt matches this student.' : 'Results appear here as students submit. If results are hidden, use the exam overview to release them.'}
           title="No results yet"
         />
@@ -143,7 +142,7 @@ export const ResultsPage = () => {
                       </td>
                       <td className="whitespace-nowrap text-xs">{formatDateTime(row.submittedAt)}</td>
                       <td>
-                        <span className={row.violationCount > 0 ? 'font-bold text-amber-700 dark:text-amber-300' : ''}>
+                        <span className={row.violationCount > 0 ? 'font-semibold text-amber-700 dark:text-amber-300' : ''}>
                           {row.violationCount}
                         </span>
                       </td>

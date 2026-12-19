@@ -1,3 +1,4 @@
+import { Check, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -11,7 +12,7 @@ import { getApiError } from '../utils/errors';
 import { formatDateTime, formatDuration, formatSeconds } from '../utils/format';
 
 const checks = [
-  { key: 'browser', label: 'Modern browser with JavaScript', test: () => true, detail: 'React 18 is running.' },
+  { key: 'browser', label: 'Modern browser with JavaScript', test: () => true, detail: 'JavaScript is enabled.' },
   {
     key: 'online',
     label: 'Internet connection',
@@ -30,7 +31,7 @@ const checks = [
         return false;
       }
     },
-    detail: 'Used only for the local mock/theme. The server owns your answers.',
+    detail: 'Your answers are saved on the server. Browser storage keeps your preferences.',
   },
   {
     key: 'fullscreen',
@@ -128,18 +129,18 @@ export const StudentInstructionsPage = () => {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="panel">
-          <h2 className="text-lg font-bold text-slate-950 dark:text-white">How this attempt works</h2>
+          <h2 className="text-lg font-semibold text-slate-950 dark:text-white">How this attempt works</h2>
           <ol className="mt-3 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-400">
-            <li><span className="font-semibold text-slate-900 dark:text-white">The server owns the clock.</span> The countdown reconciles with server time. Closing the tab does not pause or extend your attempt.</li>
-            <li><span className="font-semibold text-slate-900 dark:text-white">Answers save automatically.</span> Each change is queued and retried. A “Saved” indicator confirms the server accepted it.</li>
+            <li><span className="font-semibold text-slate-900 dark:text-white">The timer keeps running.</span> Closing the tab won’t pause your exam or change the deadline.</li>
+            <li><span className="font-semibold text-slate-900 dark:text-white">Answers save automatically.</span> Check for “All changes saved” before you leave the page.</li>
             <li><span className="font-semibold text-slate-900 dark:text-white">You can move freely.</span> Use the palette or arrow keys. Mark questions for review and return before submitting.</li>
-            <li><span className="font-semibold text-slate-900 dark:text-white">Submit once.</span> Submitting is idempotent. If the timer runs out, the server finalizes your saved answers automatically.</li>
+            <li><span className="font-semibold text-slate-900 dark:text-white">Submit when you finish.</span> When time runs out, ExamGuard submits your saved answers automatically.</li>
             <li><span className="font-semibold text-slate-900 dark:text-white">Results follow the release policy.</span> Your score appears only when the exam’s result mode allows it.</li>
           </ol>
 
           <div className="divider" />
 
-          <h2 className="text-lg font-bold text-slate-950 dark:text-white">Rules and integrity</h2>
+          <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Rules and integrity</h2>
           <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
             <li>· Tab switches, lost focus, copy/paste, and leaving fullscreen are recorded as proctoring signals.</li>
             <li>· The violation limit is <span className="font-semibold text-slate-900 dark:text-white">{exam.policy?.violationLimit ?? '—'}</span>{exam.policy?.autoSubmitOnViolation ? '; reaching it submits your attempt.' : '.'}</li>
@@ -150,7 +151,7 @@ export const StudentInstructionsPage = () => {
 
         <aside className="space-y-5">
           <div className="panel">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">System check</h2>
+            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">System check</h2>
             <ul className="mt-3 space-y-3">
               {checks.map((check) => {
                 const passed = check.test();
@@ -158,11 +159,11 @@ export const StudentInstructionsPage = () => {
                   <li className="flex gap-2.5" key={check.key}>
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
+                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-semibold ${
                         passed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                       }`}
                     >
-                      {passed ? '✓' : '!'}
+                      {passed ? <Check /> : <TriangleAlert />}
                     </span>
                     <span>
                       <span className="block text-sm font-semibold text-slate-900 dark:text-white">{check.label}</span>
@@ -175,7 +176,7 @@ export const StudentInstructionsPage = () => {
           </div>
 
           <div className="panel">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Window</h2>
+            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">Window</h2>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               Opens {formatDateTime(exam.startAt)}<br />
               Closes {formatDateTime(exam.endAt)}
@@ -223,7 +224,7 @@ export const StudentInstructionsPage = () => {
                 {canStart && (
                   <div className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-2.5 text-center dark:border-emerald-700/60 dark:bg-emerald-950/40">
                     <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-                      Window closes in <span className="font-mono text-sm font-bold">{formatSeconds(liveRemaining)}</span>
+                      Window closes in <span className="font-mono text-sm font-semibold">{formatSeconds(liveRemaining)}</span>
                     </p>
                   </div>
                 )}
@@ -231,7 +232,7 @@ export const StudentInstructionsPage = () => {
                   <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-center dark:border-amber-700/60 dark:bg-amber-950/40">
                     {isUpcoming ? (
                       <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
-                        Exam starts in <span className="font-mono text-sm font-bold">{formatSeconds(upcomingRemaining)}</span>
+                        Exam starts in <span className="font-mono text-sm font-semibold">{formatSeconds(upcomingRemaining)}</span>
                       </p>
                     ) : (
                       <p className="text-xs text-slate-500 dark:text-slate-400">

@@ -35,7 +35,6 @@ export const StudentResultsPage = () => {
     <section>
       <PageHeader
         description="Scores appear only after the exam’s release policy allows them. Pending attempts stay listed here."
-        kicker="Student"
         title="Results"
       />
 
@@ -54,7 +53,7 @@ export const StudentResultsPage = () => {
             type="button"
           >
             {item.label}
-            <span className="ml-1.5 rounded-full bg-slate-200 px-1.5 py-0.5 text-[10px] dark:bg-slate-700">
+            <span className="ml-1.5 rounded-full bg-slate-200 px-1.5 py-0.5 text-xs dark:bg-slate-700">
               {item.value === 'available' ? available.length : pending.length}
             </span>
           </button>
@@ -66,7 +65,6 @@ export const StudentResultsPage = () => {
 
       {query.isSuccess && rows.length === 0 && (
         <EmptyState
-          icon="▤"
           message={
             submitted.length === 0
               ? 'Once you submit an exam, its result will be tracked here.'
@@ -82,7 +80,7 @@ export const StudentResultsPage = () => {
             <article className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between" key={exam.id}>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-bold text-slate-950 dark:text-white">{exam.title}</h2>
+                  <h2 className="font-semibold text-slate-950 dark:text-white">{exam.title}</h2>
                   {exam.resultAvailable ? (
                     <Badge tone={exam.passed ? 'green' : 'red'}>{exam.passed ? 'Passed' : 'Failed'}</Badge>
                   ) : (

@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   DndContext,
@@ -302,7 +303,7 @@ export const ExamBuilderPage = () => {
           onSubmit={handleSubmit(() => mutation.mutate({ publish: false }))}
         >
           <div>
-            <h2 className="text-lg font-bold text-slate-950 dark:text-white">
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-white">
               Exam date and time
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -359,7 +360,7 @@ export const ExamBuilderPage = () => {
         <div className="min-w-0">
           {step === 1 && (
             <div className="panel space-y-4">
-              <h2 className="text-lg font-bold text-slate-950 dark:text-white">Exam details</h2>
+              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Exam details</h2>
               <Field error={errors.title?.message} htmlFor="exam-title" label="Title" required>
                 <Input
                   id="exam-title"
@@ -430,7 +431,7 @@ export const ExamBuilderPage = () => {
 
           {step === 2 && (
             <div className="panel space-y-4">
-              <h2 className="text-lg font-bold text-slate-950 dark:text-white">Attempt rules</h2>
+              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Attempt rules</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Toggle
                   checked={settings.shuffleQuestions}
@@ -489,7 +490,7 @@ export const ExamBuilderPage = () => {
 
           {step === 3 && (
             <div className="panel space-y-4">
-              <h2 className="text-lg font-bold text-slate-950 dark:text-white">Audience</h2>
+              <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Audience</h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 Choose the batches that can see this exam on their dashboard.
               </p>
@@ -539,7 +540,7 @@ export const ExamBuilderPage = () => {
                 <div className="card p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <div>
-                      <h2 className="font-bold text-slate-950 dark:text-white">
+                      <h2 className="font-semibold text-slate-950 dark:text-white">
                         Selected questions
                       </h2>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -613,7 +614,7 @@ export const ExamBuilderPage = () => {
 
         <aside className="space-y-3 xl:sticky xl:top-6 xl:self-start">
           <div className="panel">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
               Draft status
             </p>
             <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
@@ -648,7 +649,7 @@ export const ExamBuilderPage = () => {
                 onClick={() => setStep((value) => value - 1)}
                 type="button"
               >
-                ← Back
+                <ArrowLeft /> Back
               </button>
               <button
                 className="btn-ghost btn-sm"
@@ -656,7 +657,7 @@ export const ExamBuilderPage = () => {
                 onClick={next}
                 type="button"
               >
-                Next →
+                Next <ArrowRight />
               </button>
             </div>
           </div>
