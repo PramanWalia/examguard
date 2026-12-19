@@ -52,7 +52,9 @@ export const AppRoutes = () => (
       />
 
       <Route element={<ProtectedRoute />}>
-        <Route element={<AttemptPage />} path="/attempts/:attemptId" />
+        <Route element={<RoleRoute allowedRoles={['student']} />}>
+          <Route element={<AttemptPage />} path="/attempts/:attemptId" />
+        </Route>
 
         <Route element={<AppLayout />}>
           <Route element={<DashboardPage />} path="/dashboard" />

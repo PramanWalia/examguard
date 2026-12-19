@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import bcrypt from 'bcrypt';
 
 import { config } from '../config/env.js';
@@ -7,16 +7,22 @@ import { AppError, badRequest, conflict, unauthorized } from '../utils/errors.js
 import { publicUser } from '../utils/publicUser.js';
 import {
   newSessionIdentifiers,
+  refreshTtlMs,
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
 } from '../utils/tokens.js';
 
-const REFRESH_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const safeEqual = (a, b) => {
+  const left = Buffer.from(String(a || ''));
+  const right = Buffer.from(String(b || ''));
+  if (left.length !== right.length) return false;
+  return timingSafeEqual(left, right);
+};
 
 const createSession = async (userRepo, user) => {
   const { sid, jti } = newSessionIdentifiers();
-  const expiresAt = new Date(Date.now() + REFRESH_TTL_MS).toISOString();
+  const expiresAt = new Date(Date.now() + refreshTtlMs()).toISOString();
   if (typeof userRepo.createSession === 'function') {
     await userRepo.createSession(user.id, { sid, jti, expiresAt });
   }
@@ -41,7 +47,7 @@ export const register = async (userRepo, input) => {
   if (input.role === 'teacher') {
     const inviteCode = String(input.inviteCode || '').trim();
     if (inviteCode) {
-      if (!config.TEACHER_INVITE_CODE || inviteCode !== config.TEACHER_INVITE_CODE) {
+      if (!config.TEACHER_INVITE_CODE || !safeEqual(inviteCode, config.TEACHER_INVITE_CODE)) {
         throw new AppError(
           403,
           'INVALID_INVITE_CODE',
@@ -121,7 +127,7 @@ export const refresh = async (userRepo, refreshToken) => {
 
   if (payload.sid && payload.jti && typeof userRepo.rotateSession === 'function') {
     const nextJti = randomUUID();
-    const expiresAt = new Date(Date.now() + REFRESH_TTL_MS).toISOString();
+    const expiresAt = new Date(Date.now() + refreshTtlMs()).toISOString();
     const rotatedSession = await userRepo.rotateSession(
       user.id,
       payload.sid,

@@ -38,6 +38,10 @@ const makeAttempt = (input) => {
     examSnapshot: clone(input.examSnapshot || {}),
     answers: clone(input.answers || {}),
     violations: clone(input.violations || []),
+    violationCount:
+      input.violationCount !== undefined
+        ? Number(input.violationCount)
+        : (input.violations || []).length,
     clientSession: clone(
       input.clientSession || {
         ip: null,
@@ -133,11 +137,6 @@ export class MemoryAttemptRepository {
       updatedAt: now,
     };
     attempt.answers[itemId] = stored;
-    attempt.clientSession = {
-      ...(attempt.clientSession || {}),
-      lastAnswerAt: now,
-      lastHeartbeatAt: now,
-    };
     return clone(stored);
   }
 
@@ -161,6 +160,36 @@ export class MemoryAttemptRepository {
       occurredAt: violation.occurredAt || nowIso(),
     };
     attempt.violations = [...attempt.violations, entry].slice(-cap);
+    attempt.violationCount = (attempt.violationCount ?? attempt.violations.length - 1) + 1;
+    return clone(attempt);
+  }
+
+  async recordHeartbeatMissedIfStale(
+    id,
+    observedLastHeartbeatAt,
+    nextHeartbeatAt,
+    violation,
+    { cap = 100 } = {},
+  ) {
+    const attempt = this._attempts.get(id);
+    if (!attempt || attempt.status !== 'in_progress') return null;
+    const currentHb = attempt.clientSession?.lastHeartbeatAt || null;
+    const currentMs = currentHb ? new Date(currentHb).getTime() : null;
+    const observedMs = observedLastHeartbeatAt ? new Date(observedLastHeartbeatAt).getTime() : null;
+    if (currentMs !== observedMs) return null;
+
+    const entry = {
+      type: 'heartbeat_missed',
+      source: violation.source || 'server',
+      meta: clone(violation.meta || {}),
+      occurredAt: violation.occurredAt || nextHeartbeatAt || nowIso(),
+    };
+    attempt.violations = [...attempt.violations, entry].slice(-cap);
+    attempt.violationCount = (attempt.violationCount ?? attempt.violations.length - 1) + 1;
+    attempt.clientSession = {
+      ...(attempt.clientSession || {}),
+      lastHeartbeatAt: nextHeartbeatAt,
+    };
     return clone(attempt);
   }
 

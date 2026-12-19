@@ -147,7 +147,7 @@ export const attemptState = (attempt, exam, now = new Date()) => {
     expiresAt: attempt.expiresAt,
     serverTime: now.toISOString(),
     maxScore: attempt.questionSet.reduce((sum, item) => sum + Number(item.marks || 0), 0),
-    violationCount: attempt.violations.length,
+    violationCount: attempt.violationCount ?? attempt.violations.length,
     questions: attempt.questionSet.map(studentItem),
     savedAnswers: Object.values(attempt.answers),
   };
@@ -178,7 +178,7 @@ export const resultPayload = (attempt, exam, { forStudent = false } = {}) => {
     passPercentage: exam.settings?.passPercentage ?? 40,
     passed: grade.passed,
     timeTakenSeconds: attempt.timeTakenSeconds ?? 0,
-    violationCount: attempt.violations.length,
+    violationCount: attempt.violationCount ?? attempt.violations.length,
     items: grade.items,
   };
   if (forStudent) {
@@ -195,7 +195,7 @@ export const monitorRow = (student, attempt) => ({
   expiresAt: attempt?.expiresAt || null,
   submittedAt: attempt?.submittedAt || null,
   answerCount: attempt ? Object.keys(attempt.answers).length : 0,
-  violationCount: attempt?.violations.length || 0,
+  violationCount: attempt ? (attempt.violationCount ?? attempt.violations.length) : 0,
   violationSummary: violationSummary(attempt),
   violations: (attempt?.violations || []).map((violation) => ({
     type: violation.type,
@@ -231,5 +231,5 @@ export const resultRow = (student, attempt) => ({
   passed: attempt.gradedPayload.passed,
   submittedAt: attempt.submittedAt,
   timeTakenSeconds: attempt.timeTakenSeconds ?? 0,
-  violationCount: attempt.violations.length,
+  violationCount: attempt.violationCount ?? attempt.violations.length,
 });

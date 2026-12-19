@@ -42,7 +42,10 @@ export const LoginPage = () => {
         if (field === 'email' || field === 'password') setError(field, { type: 'server', message });
       });
       if (apiError.code === 'UNAUTHORIZED') {
-        setError('password', { type: 'server', message: 'Email or password is incorrect.' });
+        const message = apiError.message?.toLowerCase().includes('pending administrator approval')
+          ? apiError.message
+          : 'Email or password is incorrect.';
+        setError('password', { type: 'server', message });
       } else if (Object.keys(fieldErrors).length === 0) {
         setServerError(apiError.message);
       }

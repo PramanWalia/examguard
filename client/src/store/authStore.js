@@ -1,6 +1,13 @@
 import { create } from 'zustand';
 
 import apiClient, { configureAuthClient, unwrap } from '../api/client';
+import { useAttemptStore } from './attemptStore';
+
+let clearClientCache = () => {};
+
+export const registerAuthCacheCleaner = (cleaner) => {
+  clearClientCache = cleaner;
+};
 
 const initialState = {
   user: null,
@@ -14,7 +21,11 @@ export const useAuthStore = create((set, get) => ({
 
   setSession: ({ user, accessToken }) => set({ user, accessToken, isBootstrapping: false }),
   setAccessToken: (accessToken) => set({ accessToken }),
-  clearSession: () => set({ ...initialState, isBootstrapping: false }),
+  clearSession: () => {
+    useAttemptStore.getState().reset();
+    clearClientCache();
+    set({ ...initialState, isBootstrapping: false });
+  },
 
   login: async (credentials) => {
     set({ isLoading: true });
@@ -71,6 +82,8 @@ export const useAuthStore = create((set, get) => ({
     try {
       await apiClient.post('/auth/logout', undefined, { skipAuthRefresh: true });
     } finally {
+      useAttemptStore.getState().reset();
+      clearClientCache();
       set({ ...initialState, isBootstrapping: false, isLoading: false });
     }
   },

@@ -48,8 +48,8 @@ export const AdminUsersPage = () => {
       const response = await apiClient.patch(`/users/${id}`, patch);
       return unwrap(response);
     },
-    onSuccess: async () => {
-      toast.success('User updated.');
+    onSuccess: async (_data, variables) => {
+      toast.success(variables?.successMessage || 'User updated.');
       await queryClient.invalidateQueries({ queryKey: ['admin-users'] });
       await queryClient.invalidateQueries({ queryKey: ['admin-exams', 'dashboard'] });
     },
@@ -215,8 +215,7 @@ export const AdminUsersPage = () => {
                   {rows.map((user) => {
                     const isSelf = user.id === currentUser?.id;
                     const isPendingTeacher =
-                      !user.isActive &&
-                      (user.approvalStatus === 'pending' || user.role === 'teacher');
+                      !user.isActive && user.approvalStatus === 'pending';
                     return (
                       <tr key={user.id}>
                         <td>
@@ -286,12 +285,11 @@ export const AdminUsersPage = () => {
                                 className="btn-sm rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-500 disabled:opacity-50"
                                 disabled={update.isPending}
                                 onClick={() => {
-                                  update.mutate(
-                                    { id: user.id, patch: { isActive: true } },
-                                    {
-                                      onSuccess: () => toast.success(`Teacher ${user.name} approved!`),
-                                    },
-                                  );
+                                  update.mutate({
+                                    id: user.id,
+                                    patch: { isActive: true },
+                                    successMessage: `Teacher ${user.name} approved!`,
+                                  });
                                 }}
                                 type="button"
                               >

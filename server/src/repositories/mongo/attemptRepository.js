@@ -126,15 +126,13 @@ export class MongoAttemptRepository {
                     cond: { $ne: ['$$answer.itemId', itemId] },
                   },
                 },
-                [value],
+                { $literal: [value] },
               ],
             },
-            'clientSession.lastAnswerAt': new Date(now),
-            'clientSession.lastHeartbeatAt': new Date(now),
           },
         },
       ],
-      { new: true },
+      { returnDocument: 'after', updatePipeline: true },
     ).lean();
 
     const saved = result?.answers?.find((entry) => entry.itemId === itemId);
@@ -155,7 +153,7 @@ export class MongoAttemptRepository {
       await AttemptModel.findOneAndUpdate(
         { _id: id, status: 'in_progress' },
         { $set: setFields },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean(),
     );
   }
@@ -179,7 +177,50 @@ export class MongoAttemptRepository {
           },
           $inc: { violationCount: 1 },
         },
-        { new: true },
+        { returnDocument: 'after' },
+      ).lean(),
+    );
+  }
+
+  async recordHeartbeatMissedIfStale(
+    id,
+    observedLastHeartbeatAt,
+    nextHeartbeatAt,
+    violation,
+    { cap = 100 } = {},
+  ) {
+    const entry = {
+      type: 'heartbeat_missed',
+      source: violation.source || 'server',
+      meta: violation.meta || {},
+      occurredAt: violation.occurredAt || nextHeartbeatAt || new Date(),
+    };
+    const filter = {
+      _id: id,
+      status: 'in_progress',
+      ...(observedLastHeartbeatAt
+        ? { 'clientSession.lastHeartbeatAt': new Date(observedLastHeartbeatAt) }
+        : {
+            $or: [
+              { 'clientSession.lastHeartbeatAt': null },
+              { 'clientSession.lastHeartbeatAt': { $exists: false } },
+            ],
+          }),
+    };
+    return plain(
+      await AttemptModel.findOneAndUpdate(
+        filter,
+        {
+          $push: {
+            violations: {
+              $each: [entry],
+              $slice: -cap,
+            },
+          },
+          $inc: { violationCount: 1 },
+          $set: { 'clientSession.lastHeartbeatAt': new Date(nextHeartbeatAt) },
+        },
+        { returnDocument: 'after' },
       ).lean(),
     );
   }
@@ -209,7 +250,7 @@ export class MongoAttemptRepository {
             timeTakenSeconds,
           },
         },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean(),
     );
   }

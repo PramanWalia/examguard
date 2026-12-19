@@ -93,16 +93,18 @@ test.describe('Network & Failure Resilience Suite (Stage 4d)', () => {
     await expect(page).toHaveURL(/\/dashboard/);
     await page.waitForLoadState('networkidle');
 
-    // Delay /api/v1/exams by 3 seconds
-    await page.route('**/api/v1/exams?limit=100', async (route) => {
-      await page.waitForTimeout(3000);
+    // Match the list endpoint independently of pagination and filter parameters.
+    const isExamList = (url) => url.pathname === '/api/v1/exams';
+    const requested = page.waitForRequest((req) => isExamList(new URL(req.url())));
+    await page.route(isExamList, async (route) => {
+      await page.waitForTimeout(5000);
       await route.continue();
     });
 
     await page.goto('/exams');
 
-    // Verify loading indicator/skeleton is rendered
-    await expect(page.locator('.skeleton').first()).toBeVisible();
+    await requested;
+    await expect(page.locator('main .skeleton:visible').first()).toBeVisible();
 
     // Wait for the delayed request to finish
     await page.waitForLoadState('networkidle');

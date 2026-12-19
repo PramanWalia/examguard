@@ -3,11 +3,22 @@ import { escapeRegex } from '../../utils/regex.js';
 import { duplicateEmail, many, pageMeta, plain } from './helpers.js';
 
 const CACHE_TTL_MS = 30_000;
+const MAX_CACHE_SIZE = 5_000;
 const MAX_SESSIONS_PER_USER = 20;
 
 export class MongoUserRepository {
   constructor() {
     this._cache = new Map();
+    this._generations = new Map();
+  }
+
+  _generation(id) {
+    return this._generations.get(String(id)) || 0;
+  }
+
+  _bumpGeneration(id) {
+    const key = String(id);
+    this._generations.set(key, this._generation(key) + 1);
   }
 
   _getCached(id) {
@@ -21,9 +32,19 @@ export class MongoUserRepository {
     return structuredClone(cached.user);
   }
 
-  _setCached(user) {
+  _setCached(user, expectedGeneration = null) {
     if (!user?.id) return user;
-    this._cache.set(String(user.id), {
+    const key = String(user.id);
+    if (expectedGeneration !== null && this._generation(key) !== expectedGeneration) {
+      return user;
+    }
+    if (this._cache.has(key)) {
+      this._cache.delete(key);
+    } else if (this._cache.size >= MAX_CACHE_SIZE) {
+      const oldestKey = this._cache.keys().next().value;
+      if (oldestKey !== undefined) this._cache.delete(oldestKey);
+    }
+    this._cache.set(key, {
       user: structuredClone(user),
       expiresAt: Date.now() + CACHE_TTL_MS,
     });
@@ -32,7 +53,9 @@ export class MongoUserRepository {
 
   _invalidate(id) {
     if (id !== undefined && id !== null) {
-      this._cache.delete(String(id));
+      const key = String(id);
+      this._bumpGeneration(key);
+      this._cache.delete(key);
     }
   }
 
@@ -66,8 +89,9 @@ export class MongoUserRepository {
   async findById(id) {
     const cached = this._getCached(id);
     if (cached) return cached;
+    const generation = this._generation(id);
     const found = plain(await UserModel.findById(id).lean());
-    return found ? this._setCached(found) : null;
+    return found ? this._setCached(found, generation) : null;
   }
 
   async findByIds(ids) {
@@ -84,7 +108,7 @@ export class MongoUserRepository {
       await UserModel.findByIdAndUpdate(
         id,
         { $set: nextPatch },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       ).lean(),
     );
     this._invalidate(id);
@@ -93,7 +117,9 @@ export class MongoUserRepository {
 
   async deleteById(id) {
     this._invalidate(id);
-    return plain(await UserModel.findByIdAndDelete(id).lean());
+    const deleted = plain(await UserModel.findByIdAndDelete(id).lean());
+    this._invalidate(id);
+    return deleted;
   }
 
   async incrementTokenVersion(id) {
@@ -105,7 +131,7 @@ export class MongoUserRepository {
           $inc: { tokenVersion: 1 },
           $set: { sessions: [] },
         },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean(),
     );
     this._invalidate(id);
@@ -134,7 +160,7 @@ export class MongoUserRepository {
           },
           $set: { lastLoginAt: now },
         },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean(),
     );
     this._invalidate(userId);
@@ -161,6 +187,7 @@ export class MongoUserRepository {
               sid,
               jti: expectedJti,
               revokedAt: null,
+              expiresAt: { $gt: new Date() },
             },
           },
         },
@@ -170,7 +197,7 @@ export class MongoUserRepository {
             ...(expiresAt ? { 'sessions.$.expiresAt': new Date(expiresAt) } : {}),
           },
         },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean(),
     );
     this._invalidate(userId);
@@ -190,7 +217,7 @@ export class MongoUserRepository {
       await UserModel.findOneAndUpdate(
         { _id: userId, 'sessions.sid': sid },
         { $set: { 'sessions.$.revokedAt': new Date() } },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean(),
     );
     this._invalidate(userId);
@@ -240,15 +267,16 @@ export class MongoUserRepository {
       ];
     }
 
-    const [rows, total, all] = await Promise.all([
-      UserModel.find(filter)
-        .sort({ createdAt: 1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
+    const [total, all] = await Promise.all([
       UserModel.countDocuments(filter),
       UserModel.find().select('batchIds isActive role').lean(),
     ]);
+    const meta = pageMeta(page, limit, total);
+    const rows = await UserModel.find(filter)
+      .sort({ createdAt: 1 })
+      .skip((meta.page - 1) * limit)
+      .limit(limit)
+      .lean();
 
     const roleCounts = Object.fromEntries(
       ['admin', 'teacher', 'student'].map((roleName) => [
@@ -264,7 +292,7 @@ export class MongoUserRepository {
     return {
       data: many(rows),
       meta: {
-        ...pageMeta(page, limit, total),
+        ...meta,
         summary: {
           total: all.length,
           active: all.filter((entry) => entry.isActive).length,
@@ -296,6 +324,7 @@ export class MongoUserRepository {
 
   async clear() {
     this._cache.clear();
+    this._generations.clear();
     await UserModel.deleteMany({});
   }
 }

@@ -18,6 +18,10 @@ const violationLabels = {
   paste: 'Paste attempt',
   context_menu: 'Context menu',
   shortcut: 'Restricted shortcut',
+  heartbeat_missed: 'Missed heartbeat',
+  long_answer_gap: 'Long answer gap',
+  ip_change: 'IP address changed',
+  user_agent_change: 'Browser/device changed',
   other: 'Other violation',
 };
 

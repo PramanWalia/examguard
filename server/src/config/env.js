@@ -71,6 +71,12 @@ export const validateEnv = (rawEnv = process.env) => {
     ) {
       throw new Error('Production environment requires explicit non-default JWT secrets.');
     }
+    if (data.JWT_ACCESS_SECRET === data.JWT_REFRESH_SECRET) {
+      throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be distinct in production.');
+    }
+    if (data.JWT_ACCESS_SECRET.length < 32 || data.JWT_REFRESH_SECRET.length < 32) {
+      throw new Error('Production JWT secrets must be at least 32 characters long.');
+    }
   }
 
   return data;

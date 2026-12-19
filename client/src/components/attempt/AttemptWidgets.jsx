@@ -1,5 +1,5 @@
 import { Check, Bookmark } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Badge, Modal } from '../ui';
@@ -112,11 +112,31 @@ export const QuestionPalette = ({
   );
 };
 
+const PARTIAL_NUMERIC_DRAFTS = new Set(['', '-', '.']);
+
 export const NumericAnswerInput = ({ itemId, value, onChange }) => {
   const [draft, setDraft] = useState(value ?? '');
+  const prevItemIdRef = useRef(itemId);
 
   useEffect(() => {
-    setDraft(value ?? '');
+    if (prevItemIdRef.current !== itemId) {
+      prevItemIdRef.current = itemId;
+      setDraft(value ?? '');
+      return;
+    }
+    setDraft((current) => {
+      const text = String(current);
+      if (value === null || value === undefined) {
+        return PARTIAL_NUMERIC_DRAFTS.has(text) ? current : '';
+      }
+      if (!PARTIAL_NUMERIC_DRAFTS.has(text)) {
+        const parsed = Number(text);
+        if (Number.isFinite(parsed) && Object.is(parsed, Number(value))) {
+          return current;
+        }
+      }
+      return String(value);
+    });
   }, [itemId, value]);
 
   return (
@@ -131,7 +151,7 @@ export const NumericAnswerInput = ({ itemId, value, onChange }) => {
         onChange={(event) => {
           const next = event.target.value;
           setDraft(next);
-          if (next === '' || next === '-' || next === '.') {
+          if (PARTIAL_NUMERIC_DRAFTS.has(next)) {
             onChange(null);
             return;
           }

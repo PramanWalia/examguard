@@ -2,21 +2,26 @@ import { asyncHandler } from './asyncHandler.js';
 import { forbidden, unauthorized } from '../utils/errors.js';
 import { verifyAccessToken } from '../utils/tokens.js';
 
-/**
- * Validate bearer access token and verify user/session state via repository
- * (which maintains an invalidated in-memory cache to avoid per-request DB churn).
- */
-export const requireAuth = asyncHandler(async (req, _res, next) => {
-  const header = req.headers.authorization || '';
-  if (!header.startsWith('Bearer ')) throw unauthorized();
+// Both the limiter and requireAuth use the same verified claims for this request.
+const verifiedClaims = new WeakMap();
 
-  let payload;
+export const accessClaims = (req) => {
+  if (verifiedClaims.has(req)) return verifiedClaims.get(req);
+  const header = req.headers.authorization || '';
+  if (!header.startsWith('Bearer ')) return null;
   try {
-    payload = verifyAccessToken(header.slice(7));
+    const claims = verifyAccessToken(header.slice(7));
+    if (claims.type === 'refresh' || !claims.sub) return null;
+    verifiedClaims.set(req, claims);
+    return claims;
   } catch {
-    throw unauthorized();
+    return null;
   }
-  if (payload.type === 'refresh') throw unauthorized();
+};
+
+export const requireAuth = asyncHandler(async (req, _res, next) => {
+  const payload = accessClaims(req);
+  if (!payload) throw unauthorized();
 
   const { userRepo } = req.app.locals.repos;
   const user = await userRepo.findById(payload.sub);

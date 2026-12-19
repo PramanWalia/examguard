@@ -57,16 +57,25 @@ export const StudentInstructionsPage = () => {
 
   const start = useMutation({
     mutationFn: async () => {
+      let enteredFullscreen = false;
       // Ask for fullscreen while the click is still a user gesture.
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
         try {
           await document.documentElement.requestFullscreen();
+          enteredFullscreen = true;
         } catch {
           // Not fatal: the attempt screen shows an "Enter fullscreen" button.
         }
       }
-      const response = await apiClient.post(`/exams/${examId}/start`);
-      return unwrap(response);
+      try {
+        const response = await apiClient.post(`/exams/${examId}/start`);
+        return unwrap(response);
+      } catch (error) {
+        if (enteredFullscreen && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        throw error;
+      }
     },
     onSuccess: (attempt) => {
       navigate(`/attempts/${attempt.attemptId}`, { replace: true });
@@ -87,6 +96,7 @@ export const StudentInstructionsPage = () => {
   const canResume = exam?.attemptStatus === 'in_progress' && exam?.attemptId;
   const isUpcoming = exam?.availability === 'upcoming' && !exam?.attemptStatus;
   const isLive = exam?.availability === 'live' && !exam?.attemptStatus;
+  const isEnded = exam?.availability === 'ended' && !exam?.attemptStatus;
 
   const { remainingSeconds: upcomingRemaining } = useCountdown(exam?.startAt, {
     enabled: Boolean(isUpcoming && exam?.startAt),
@@ -143,7 +153,15 @@ export const StudentInstructionsPage = () => {
           <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Rules and integrity</h2>
           <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
             <li>· Tab switches, lost focus, copy/paste, and leaving fullscreen are recorded as proctoring signals.</li>
-            <li>· The violation limit is <span className="font-semibold text-slate-900 dark:text-white">{exam.policy?.violationLimit ?? '—'}</span>{exam.policy?.autoSubmitOnViolation ? '; reaching it submits your attempt.' : '.'}</li>
+            <li>
+              · The violation limit is{' '}
+              <span className="font-semibold text-slate-900 dark:text-white">
+                {exam.policy?.violationLimit ? exam.policy.violationLimit : 'Disabled'}
+              </span>
+              {exam.policy?.violationLimit > 0 && exam.policy?.autoSubmitOnViolation
+                ? '; reaching it submits your attempt.'
+                : '.'}
+            </li>
             <li>· Do not refresh unnecessarily. If you do, the same attempt resumes with saved answers.</li>
             <li>· Pass mark: <span className="font-semibold text-slate-900 dark:text-white">{exam.policy?.passPercentage ?? '—'}%</span>.</li>
           </ul>
@@ -219,7 +237,9 @@ export const StudentInstructionsPage = () => {
                       ? 'Start exam'
                       : isUpcoming
                         ? `Starts in ${formatSeconds(upcomingRemaining)}`
-                        : 'Not open yet'}
+                        : isEnded
+                          ? 'Exam ended'
+                          : 'Not open yet'}
                 </button>
                 {canStart && (
                   <div className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-2.5 text-center dark:border-emerald-700/60 dark:bg-emerald-950/40">
@@ -233,6 +253,10 @@ export const StudentInstructionsPage = () => {
                     {isUpcoming ? (
                       <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
                         Exam starts in <span className="font-mono text-sm font-semibold">{formatSeconds(upcomingRemaining)}</span>
+                      </p>
+                    ) : isEnded ? (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        This exam closed on {formatDateTime(exam.endAt)}.
                       </p>
                     ) : (
                       <p className="text-xs text-slate-500 dark:text-slate-400">

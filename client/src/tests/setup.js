@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
+
+// jsdom has no layout engine and its scrollTo implementation throws a diagnostic.
+window.scrollTo = vi.fn();
 
 // Some Node + jsdom combinations do not expose Web Storage. Provide a
 // deterministic in-memory implementation so tests exercise the same code paths
@@ -28,6 +31,7 @@ for (const name of ['localStorage', 'sessionStorage']) {
 
 afterEach(() => {
   cleanup();
+  window.scrollTo.mockClear();
   window.localStorage.clear();
   window.sessionStorage.clear();
 });

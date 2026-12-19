@@ -24,7 +24,7 @@ export class MongoQuestionRepository {
       await QuestionModel.findOneAndUpdate(
         { _id: id, isArchived: false },
         { $set: patch },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       ).lean(),
     );
   }
@@ -60,15 +60,11 @@ export class MongoQuestionRepository {
     if (type) filter.type = type;
     if (q) filter.$text = { $search: q };
 
-    const [rows, total, facets] = await Promise.all([
-      QuestionModel.find(filter)
-        .sort({ updatedAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
+    const facetMatch = { isArchived: false, ...(createdBy ? { createdBy } : {}) };
+    const [total, facets] = await Promise.all([
       QuestionModel.countDocuments(filter),
       QuestionModel.aggregate([
-        { $match: { isArchived: false } },
+        { $match: facetMatch },
         {
           $group: {
             _id: null,
@@ -78,11 +74,17 @@ export class MongoQuestionRepository {
         },
       ]),
     ]);
+    const meta = pageMeta(page, limit, total);
+    const rows = await QuestionModel.find(filter)
+      .sort({ updatedAt: -1 })
+      .skip((meta.page - 1) * limit)
+      .limit(limit)
+      .lean();
 
     return {
       data: many(rows),
       meta: {
-        ...pageMeta(page, limit, total),
+        ...meta,
         facets: {
           subjects: facets[0]?.subjects?.sort() || [],
           topics: facets[0]?.topics?.sort() || [],

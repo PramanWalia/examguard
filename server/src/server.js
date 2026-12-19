@@ -18,6 +18,9 @@ const start = async () => {
   const repos = createRepositoryFactory(config.REPOSITORY_DRIVER);
 
   if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+    if (process.env.ADMIN_PASSWORD.length < 8) {
+      throw new Error('ADMIN_PASSWORD must be at least 8 characters long.');
+    }
     const adminEmail = process.env.ADMIN_EMAIL.trim().toLowerCase();
     const existing = await repos.userRepo.findByEmail(adminEmail);
     if (!existing) {
@@ -52,12 +55,25 @@ const start = async () => {
   const shutdown = async (signal) => {
     console.log(`${signal} received, shutting down gracefully...`);
     cronTask?.stop?.();
+    const forceTimer = setTimeout(() => {
+      console.error('Forced exit after shutdown timeout.');
+      process.exit(1);
+    }, 10_000);
+    forceTimer.unref?.();
+
     server.close(async () => {
-      if (config.REPOSITORY_DRIVER === 'mongo') {
-        await disconnectDatabase();
+      try {
+        if (config.REPOSITORY_DRIVER === 'mongo') {
+          await disconnectDatabase();
+        }
+      } catch (error) {
+        console.error('Error while disconnecting database:', error);
+      } finally {
+        clearTimeout(forceTimer);
+        process.exit(0);
       }
-      process.exit(0);
     });
+    server.closeAllConnections?.();
   };
 
   process.on('SIGINT', () => shutdown('SIGINT'));

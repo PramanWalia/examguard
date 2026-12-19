@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { paginationFields } from './common.js';
+import { paginationFields, patchSchema } from './common.js';
 
 const optionSchema = z
   .object({
@@ -112,7 +112,7 @@ const questionRules = (body, context) => {
 
 export const questionSchema = questionFields.strict().superRefine(questionRules);
 
-export const questionPatchSchema = questionFields.partial().strict();
+export const questionPatchSchema = patchSchema(questionFields);
 
 export const questionListQuerySchema = z
   .object({

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { ExamModel } from '../../models/exam.js';
 import { examPhase } from '../../utils/examTime.js';
 import { escapeRegex } from '../../utils/regex.js';
@@ -23,7 +24,7 @@ export class MongoExamRepository {
       await ExamModel.findByIdAndUpdate(
         id,
         { $set: patch },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       ).lean(),
     );
   }
@@ -33,7 +34,7 @@ export class MongoExamRepository {
       await ExamModel.findOneAndUpdate(
         { _id: id, status: 'draft' },
         { $set: patch },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       ).lean(),
     );
   }
@@ -48,12 +49,12 @@ export class MongoExamRepository {
             status: 'published',
             items: prepared.items,
             totalMarks: prepared.totalMarks,
-            joinCode: prepared.joinCode || `${id.slice(-8).toUpperCase()}`,
+            joinCode: prepared.joinCode || randomBytes(4).toString('hex').toUpperCase(),
             publishedAt: new Date(),
             resultsReleasedAt: null,
           },
         },
-        { new: true },
+        { returnDocument: 'after' },
       ).lean(),
     );
   }
@@ -69,15 +70,16 @@ export class MongoExamRepository {
     if (q) filter.title = new RegExp(escapeRegex(q), 'i');
 
     const scopeFilter = createdBy ? { createdBy } : {};
-    const [rows, total, visible] = await Promise.all([
-      ExamModel.find(filter)
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
+    const [total, visible] = await Promise.all([
       ExamModel.countDocuments(filter),
       ExamModel.find(scopeFilter).select('status startAt endAt assignment').lean(),
     ]);
+    const meta = pageMeta(page, limit, total);
+    const rows = await ExamModel.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((meta.page - 1) * limit)
+      .limit(limit)
+      .lean();
 
     const now = new Date();
     const summary = {
@@ -98,7 +100,7 @@ export class MongoExamRepository {
 
     return {
       data: many(rows),
-      meta: { ...pageMeta(page, limit, total), summary, batches },
+      meta: { ...meta, summary, batches },
     };
   }
 
@@ -128,12 +130,12 @@ export class MongoExamRepository {
     if (scope === 'upcoming') {
       andClauses.push({ startAt: { $gt: nowDate } });
     } else if (scope === 'live') {
-      andClauses.push({ startAt: { $lte: nowDate }, endAt: { $gte: nowDate } });
+      andClauses.push({ startAt: { $lte: nowDate }, endAt: { $gt: nowDate } });
       if (submittedExamIds.length > 0) {
         andClauses.push({ _id: { $nin: submittedExamIds } });
       }
     } else if (scope === 'past') {
-      const pastClauses = [{ endAt: { $lt: nowDate } }];
+      const pastClauses = [{ endAt: { $lte: nowDate } }];
       if (submittedExamIds.length > 0) {
         pastClauses.push({ _id: { $in: submittedExamIds } });
       }
@@ -167,7 +169,7 @@ export class MongoExamRepository {
     const updated = await ExamModel.findOneAndUpdate(
       { _id: id, status: 'published', resultsReleasedAt: null },
       { $set: { resultsReleasedAt: new Date() } },
-      { new: true },
+      { returnDocument: 'after' },
     ).lean();
     return plain(updated) || this.findById(id);
   }

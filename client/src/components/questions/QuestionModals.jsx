@@ -1,5 +1,5 @@
 import { X, Upload } from 'lucide-react';
-import { memo, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -49,7 +49,10 @@ const toFormValues = (question) =>
           ? question.options.map((option) => ({ ...option }))
           : blankQuestion.options,
         correctOptionIds: question.correctOptionIds || [],
-        numericAnswer: question.numericAnswer ?? '',
+        numericAnswer:
+          question.numericAnswer === null || question.numericAnswer === undefined
+            ? ''
+            : String(question.numericAnswer),
       }
     : blankQuestion;
 
@@ -150,6 +153,12 @@ export const QuestionFormModal = ({ open, onClose, question }) => {
   const type = watch('type');
   const correctOptionIds = watch('correctOptionIds') || [];
 
+  useEffect(() => {
+    if (!open) return;
+    reset(toFormValues(question));
+    setServerError('');
+  }, [open, question, reset]);
+
   const mutation = useMutation({
     mutationFn: async (payload) => {
       if (isEdit) {
@@ -180,8 +189,13 @@ export const QuestionFormModal = ({ open, onClose, question }) => {
     setValue('type', nextType);
     if (nextType === 'numeric') {
       setValue('correctOptionIds', []);
-    } else if (fields.length < 2) {
-      setValue('options', blankQuestion.options);
+    } else {
+      if (nextType === 'single_choice' && correctOptionIds.length > 1) {
+        setValue('correctOptionIds', [correctOptionIds[0]], { shouldValidate: true });
+      }
+      if (fields.length < 2) {
+        setValue('options', blankQuestion.options);
+      }
     }
   };
 

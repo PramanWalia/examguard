@@ -7,7 +7,7 @@
 Built with React · Express · MongoDB
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-examguard--plum.vercel.app-blue?style=flat&logo=vercel)](https://examguard-plum.vercel.app)
-[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-7%2B-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
@@ -138,7 +138,7 @@ flowchart LR
 | Layer | Technologies |
 |---|---|
 | **Frontend** | React 18, React Router, TanStack Query, React Hook Form, Zod, Zustand, Tailwind CSS 3.4, Recharts, dnd-kit, Vite, MSW |
-| **Backend** | Node.js 20+, Express, Mongoose, JWT, bcrypt, Helmet, CORS, Morgan, Multer, node-cron |
+| **Backend** | Node.js 20.19+, Express, Mongoose, JWT, bcrypt, Helmet, CORS, Morgan, Multer, node-cron |
 | **Database** | MongoDB 7+ (or in-memory driver for development) |
 | **Testing** | Jest, Supertest, MongoDB Memory Server, Vitest, Testing Library, Playwright |
 | **Tooling** | ESLint, Prettier, npm workspaces, GitHub Actions CI |
@@ -151,7 +151,7 @@ flowchart LR
 
 | Requirement | Version | Required? |
 |---|---|---|
-| Node.js | 20 or newer | ✅ Yes |
+| Node.js | 20.19.x or 22.12+ | ✅ Yes |
 | npm | (comes with Node) | ✅ Yes |
 | MongoDB | 7+ | ❌ Optional (in-memory driver works without it) |
 
@@ -186,12 +186,14 @@ npm run dev
 npm run dev:client
 ```
 
+Vite proxies /api to the server port set in `server/.env` (default `4000`). If you set `PORT` in the shell, use the same value in both terminals. Restart Vite after changing the port.
+
 ### 4. Open in Browser
 
 | URL | What it is |
 |---|---|
 | [http://localhost:5173](http://localhost:5173) | 🌐 React app |
-| [http://localhost:5000/api/v1/health](http://localhost:5000/api/v1/health) | 💚 API health check |
+| [http://localhost:5173/api/v1/health](http://localhost:5173/api/v1/health) | 💚 API health check |
 
 ### 5. Getting Started & User Accounts
 

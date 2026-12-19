@@ -6,7 +6,7 @@ import { Toaster } from 'react-hot-toast';
 
 import { AppRoutes } from './components/AppRoutes';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { useAuthStore } from './store/authStore';
+import { registerAuthCacheCleaner, useAuthStore } from './store/authStore';
 import '@fontsource-variable/dm-sans';
 import '@fontsource-variable/newsreader';
 import './styles.css';
@@ -37,6 +37,8 @@ const queryClient = new QueryClient({
     mutations: { retry: false },
   },
 });
+
+registerAuthCacheCleaner(() => queryClient.clear());
 
 const SessionBootstrapper = ({ children }) => {
   const bootstrap = useAuthStore((state) => state.bootstrap);
@@ -84,16 +86,45 @@ const App = () => (
   </QueryClientProvider>
 );
 
+const startMocks = async () => {
+  const { worker } = await import('./mocks/browser');
+  await worker.start({
+    onUnhandledRequest: 'bypass',
+    serviceWorker: { url: '/mockServiceWorker.js' },
+  });
+};
+
 const startApp = async () => {
+  const root = createRoot(document.getElementById('root'));
   if (useMockApi) {
-    const { worker } = await import('./mocks/browser');
-    await worker.start({
-      onUnhandledRequest: 'bypass',
-      serviceWorker: { url: '/mockServiceWorker.js' },
-    });
+    root.render(<p role="status" className="p-8">Starting mock API…</p>);
+    let timer;
+    try {
+      await Promise.race([
+        startMocks(),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('Mock API startup timed out')), 10000);
+        }),
+      ]);
+    } catch (error) {
+      console.error(error);
+      // Keep the app offline so demo actions cannot reach the real API.
+      root.render(
+        <main role="alert" className="mx-auto max-w-md p-8">
+          <h1 className="text-xl font-semibold">The mock API couldn’t start</h1>
+          <p className="my-4">Check that service workers are enabled, then try again.</p>
+          <button className="rounded border px-4 py-2" onClick={() => window.location.reload()}>
+            Retry
+          </button>
+        </main>,
+      );
+      return;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
-  createRoot(document.getElementById('root')).render(
+  root.render(
     <StrictMode>
       <App />
     </StrictMode>,

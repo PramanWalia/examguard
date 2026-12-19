@@ -90,12 +90,23 @@ export const AttemptPage = () => {
     },
   });
 
+  const { mutate: submitAttemptMutate } = submitMutation;
+
+  const triggerAutoSubmit = useCallback(
+    (message) => {
+      if (submittingRef.current) return;
+      submittingRef.current = true;
+      toast.error(message);
+      submitAttemptMutate();
+    },
+    [submitAttemptMutate],
+  );
+
   const handleExpiry = useCallback(() => {
     if (expiryHandledRef.current) return;
     expiryHandledRef.current = true;
-    toast.error('Time is up. Submitting your saved answers.');
-    submitMutation.mutate();
-  }, [submitMutation]);
+    triggerAutoSubmit('Time is up. Submitting your saved answers.');
+  }, [triggerAutoSubmit]);
 
   const autosave = useAutosave(attemptId, {
     savedAnswers: activeAttempt?.savedAnswers || [],
@@ -109,8 +120,7 @@ export const AttemptPage = () => {
     maxViolations: activeAttempt?.exam?.violationPolicy?.maxViolations ?? 0,
     autoSubmit: activeAttempt?.exam?.violationPolicy?.autoSubmit ?? false,
     onAutoSubmit: () => {
-      toast.error('The proctoring violation limit was reached. Submitting your attempt.');
-      submitMutation.mutate();
+      triggerAutoSubmit('The proctoring violation limit was reached. Submitting your attempt.');
     },
     onExpired: handleExpiry,
     enabled: ready && !submittedSummary,
@@ -130,8 +140,7 @@ export const AttemptPage = () => {
           const payload = unwrap(response);
           if (payload?.serverTime) useClockStore.getState().sync(payload.serverTime);
           if (payload?.autoSubmitted) {
-            toast.error('The proctoring violation limit was reached. Submitting your attempt.');
-            submitMutation.mutate();
+            triggerAutoSubmit('The proctoring violation limit was reached. Submitting your attempt.');
           }
         })
         .catch(() => {
@@ -140,7 +149,7 @@ export const AttemptPage = () => {
     }, HEARTBEAT_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [attemptId, ready, submitMutation, submittedSummary]);
+  }, [attemptId, ready, submittedSummary, triggerAutoSubmit]);
 
   const finalSummary = submittedSummary || (data?.status === 'submitted' ? data : null);
 
@@ -211,7 +220,11 @@ export const AttemptPage = () => {
   };
 
   const saveAndExit = async () => {
-    await autosave.flushNow();
+    const saved = await autosave.flushNow();
+    if (!saved) {
+      toast.error('Some answers could not be saved. Stay on this page and retry before exiting.');
+      return;
+    }
     toast.success('Answers saved. You can resume this attempt from your dashboard.');
     navigate('/dashboard');
   };

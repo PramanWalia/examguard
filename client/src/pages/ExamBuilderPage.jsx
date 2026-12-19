@@ -49,6 +49,8 @@ export const ExamBuilderPage = () => {
   const [joinCodeEnabled, setJoinCodeEnabled] = useState(true);
   const [serverError, setServerError] = useState('');
   const [loadedExamId, setLoadedExamId] = useState(null);
+  const [createdDraftId, setCreatedDraftId] = useState(null);
+  const activeExamId = examId || createdDraftId;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -201,10 +203,13 @@ export const ExamBuilderPage = () => {
           negativeMarks: Number(item.negativeMarks),
         })),
       };
-      const response = isEdit
-        ? await apiClient.patch(`/exams/${examId}`, payload)
+      const response = activeExamId
+        ? await apiClient.patch(`/exams/${activeExamId}`, payload)
         : await apiClient.post('/exams', payload);
       const exam = unwrap(response);
+      if (!activeExamId && exam?.id) {
+        setCreatedDraftId(exam.id);
+      }
       if (publish) {
         await apiClient.post(`/exams/${exam.id}/publish`);
       }

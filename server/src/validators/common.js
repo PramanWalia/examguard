@@ -2,6 +2,15 @@ import { z } from 'zod';
 
 import { badRequest } from '../utils/errors.js';
 
+// Zod 4 applies defaults inside partial() too. PATCH must leave omitted fields untouched.
+export const patchSchema = (schema) =>
+  z.strictObject(Object.fromEntries(
+    Object.entries(schema.shape).map(([name, field]) => [
+      name,
+      (field instanceof z.ZodDefault ? field.removeDefault() : field).optional(),
+    ]),
+  ));
+
 export const OBJECT_ID_PATTERN = /^[a-fA-F0-9]{24}$/;
 
 export const objectId = z

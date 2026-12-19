@@ -118,7 +118,7 @@ examRouter.post(
   validate(paramsWithId, 'params'),
   asyncHandler(async (req, res) => {
     const clientContext = {
-      ip: req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || null,
+      ip: req.ip || null,
       userAgent: req.get('user-agent') || null,
     };
     const { attempt, exam, created } = await startAttempt(

@@ -1,5 +1,11 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
+const serverEnv = new URL('../server/.env', import.meta.url);
+const localPort = existsSync(serverEnv) ? parseEnv(readFileSync(serverEnv, 'utf8')).PORT : undefined;
+const apiPort = Number(process.env.PORT ?? localPort ?? 4000);
 
 export default defineConfig({
   plugins: [react()],
@@ -7,7 +13,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: `http://localhost:${apiPort}`,
         changeOrigin: true,
       },
     },

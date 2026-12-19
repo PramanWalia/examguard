@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { batchId, isoDate, objectId, paginationFields } from './common.js';
+import { batchId, isoDate, objectId, paginationFields, patchSchema } from './common.js';
 
 const settingsSchema = z
   .object({
@@ -78,7 +78,7 @@ export const examScheduleSchema = z
   .strict()
   .superRefine(examRules);
 
-export const examPatchSchema = examFields.partial().strict();
+export const examPatchSchema = patchSchema(examFields);
 
 export const examListQuerySchema = z
   .object({

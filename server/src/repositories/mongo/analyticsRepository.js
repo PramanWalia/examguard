@@ -21,45 +21,80 @@ const isAnswered = (item) =>
 
 const round2 = (value) => Math.round(Number(value) * 100) / 100;
 
+const computeScoreDistribution = (submitted) =>
+  bands.map((band, index) => ({
+    ...band,
+    count: submitted.filter((attempt) => {
+      const percentage = attempt.gradedPayload?.percentage || 0;
+      return percentage >= band.min && (index === 9 ? percentage <= 100 : percentage < band.min + 10);
+    }).length,
+  }));
+
+const computeLeaderboard = async (submitted) => {
+  const studentIds = submitted.map((attempt) => attempt.studentId);
+  const users = await UserModel.find({ _id: { $in: studentIds } })
+    .select('name')
+    .lean();
+  const names = new Map(users.map((user) => [String(user._id), user.name]));
+
+  return [...submitted]
+    .sort((left, right) => {
+      if (right.gradedPayload.score !== left.gradedPayload.score) {
+        return right.gradedPayload.score - left.gradedPayload.score;
+      }
+      return new Date(left.submittedAt).getTime() - new Date(right.submittedAt).getTime();
+    })
+    .map((attempt, index) => ({
+      rank: index + 1,
+      studentId: String(attempt.studentId),
+      studentName: names.get(String(attempt.studentId)) || 'Unknown student',
+      score: attempt.gradedPayload.score,
+      maxScore: attempt.gradedPayload.maxScore,
+      percentage: attempt.gradedPayload.percentage,
+      submittedAt:
+        attempt.submittedAt instanceof Date
+          ? attempt.submittedAt.toISOString()
+          : attempt.submittedAt,
+    }));
+};
+
+const computeQuestionStats = (exam, submitted) =>
+  (exam.items || [])
+    .map((item) => {
+      const graded = submitted.flatMap((attempt) =>
+        (attempt.gradedPayload?.items || []).filter((entry) => entry.itemId === item.id),
+      );
+      const attempted = graded.filter(isAnswered);
+      const correct = attempted.filter((entry) => entry.isCorrect);
+
+      return {
+        itemId: item.id,
+        order: item.order,
+        prompt: item.questionSnapshot?.prompt || '',
+        attemptedCount: attempted.length,
+        correctCount: correct.length,
+        correctPercentage: attempted.length
+          ? round2((correct.length / attempted.length) * 100)
+          : 0,
+        averageAwardedMarks: attempted.length
+          ? round2(
+              attempted.reduce((sum, entry) => sum + entry.awardedMarks, 0) / attempted.length,
+            )
+          : 0,
+        averageTimeSeconds: 0,
+      };
+    })
+    .sort((left, right) => left.order - right.order);
+
 export class MongoAnalyticsRepository {
   async scoreDistribution(examId) {
     const rows = await findSubmittedAttempts(examId);
-    return bands.map((band) => ({
-      ...band,
-      count: rows.filter((attempt) => {
-        const percentage = attempt.gradedPayload?.percentage || 0;
-        return percentage >= band.min && percentage <= band.max;
-      }).length,
-    }));
+    return computeScoreDistribution(rows);
   }
 
   async leaderboard(examId) {
     const rows = await findSubmittedAttempts(examId);
-    const studentIds = rows.map((attempt) => attempt.studentId);
-    const users = await UserModel.find({ _id: { $in: studentIds } })
-      .select('name')
-      .lean();
-    const names = new Map(users.map((user) => [String(user._id), user.name]));
-
-    return [...rows]
-      .sort((left, right) => {
-        if (right.gradedPayload.score !== left.gradedPayload.score) {
-          return right.gradedPayload.score - left.gradedPayload.score;
-        }
-        return new Date(left.submittedAt).getTime() - new Date(right.submittedAt).getTime();
-      })
-      .map((attempt, index) => ({
-        rank: index + 1,
-        studentId: String(attempt.studentId),
-        studentName: names.get(String(attempt.studentId)) || 'Unknown student',
-        score: attempt.gradedPayload.score,
-        maxScore: attempt.gradedPayload.maxScore,
-        percentage: attempt.gradedPayload.percentage,
-        submittedAt:
-          attempt.submittedAt instanceof Date
-            ? attempt.submittedAt.toISOString()
-            : attempt.submittedAt,
-      }));
+    return computeLeaderboard(rows);
   }
 
   async questionStats(examId) {
@@ -68,33 +103,7 @@ export class MongoAnalyticsRepository {
       findSubmittedAttempts(examId),
     ]);
     if (!exam) return [];
-
-    return (exam.items || [])
-      .map((item) => {
-        const graded = rows.flatMap((attempt) =>
-          (attempt.gradedPayload?.items || []).filter((entry) => entry.itemId === item.id),
-        );
-        const attempted = graded.filter(isAnswered);
-        const correct = attempted.filter((entry) => entry.isCorrect);
-
-        return {
-          itemId: item.id,
-          order: item.order,
-          prompt: item.questionSnapshot?.prompt || '',
-          attemptedCount: attempted.length,
-          correctCount: correct.length,
-          correctPercentage: attempted.length
-            ? round2((correct.length / attempted.length) * 100)
-            : 0,
-          averageAwardedMarks: attempted.length
-            ? round2(
-                attempted.reduce((sum, entry) => sum + entry.awardedMarks, 0) / attempted.length,
-              )
-            : 0,
-          averageTimeSeconds: 0,
-        };
-      })
-      .sort((left, right) => left.order - right.order);
+    return computeQuestionStats(exam, rows);
   }
 
   async examSummary(examId) {
@@ -106,6 +115,7 @@ export class MongoAnalyticsRepository {
       (attempt) => attempt.status === 'submitted' && attempt.gradedPayload,
     );
     const inProgress = allAttempts.filter((attempt) => attempt.status === 'in_progress');
+    const uniqueStudentIds = new Set(allAttempts.map((attempt) => String(attempt.studentId)));
 
     const eligibleCount = await UserModel.countDocuments({
       role: 'student',
@@ -131,11 +141,9 @@ export class MongoAnalyticsRepository {
     const settings = exam.settings || {};
     const itemCount = exam.items?.length || 1;
 
-    const [scoreDistribution, itemStats, leaderboard] = await Promise.all([
-      this.scoreDistribution(examId),
-      this.questionStats(examId),
-      this.leaderboard(examId),
-    ]);
+    const scoreDistribution = computeScoreDistribution(submitted);
+    const itemStats = computeQuestionStats(exam, submitted);
+    const leaderboard = await computeLeaderboard(submitted);
 
     return {
       examId: String(exam._id),
@@ -143,7 +151,7 @@ export class MongoAnalyticsRepository {
       attemptCount: allAttempts.length,
       submittedCount: submitted.length,
       inProgressCount: inProgress.length,
-      notStartedCount: Math.max(0, eligibleCount - allAttempts.length),
+      notStartedCount: Math.max(0, eligibleCount - uniqueStudentIds.size),
       averageScore: round2(averageScore),
       averagePercentage: round2(averagePercentage),
       maxScore: exam.totalMarks,
@@ -207,7 +215,7 @@ export class MongoAnalyticsRepository {
       publishedExams: exams.filter((exam) => exam.status === 'published').length,
       draftExams: exams.filter((exam) => exam.status === 'draft').length,
       liveExams: exams.filter(
-        (exam) => exam.status === 'published' && exam.startAt <= now && exam.endAt >= now,
+        (exam) => exam.status === 'published' && exam.startAt <= now && exam.endAt > now,
       ).length,
     };
   }

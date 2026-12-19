@@ -7,13 +7,15 @@ It uses repository interfaces with both an in-memory driver (`REPOSITORY_DRIVER=
 
 ```bash
 npm install
-npm run dev            # http://localhost:5000/api/v1
+npm run dev            # http://localhost:4000/api/v1
 npm run seed           # dry run: prints the accounts, then exits
 npm test               # Jest + Supertest (memory + Mongo memory server)
 npm run test:mongo     # Mongo repository + integration tests
 npm run lint --workspace server
 npm run test:contract --workspace server
 ```
+
+The API limits requests per verified access-token subject, with a separate allowance for final submissions. Anonymous traffic and invalid tokens share an IP allowance. Authentication requests also use an IP limit that counts failures and in-flight requests. Successful responses release their slots.
 
 Environment defaults live in `server/src/config/env.js`; copy
 `server/.env.example` to `server/.env` only when you need to override them.

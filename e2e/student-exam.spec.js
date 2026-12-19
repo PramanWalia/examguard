@@ -100,6 +100,7 @@ test.describe('Student Examination & Proctoring Suite', () => {
     // Now on Attempt Page
     await expect(page).toHaveURL(/\/attempts\/[a-f0-9]{24}/);
     await page.checkCleanDom();
+    await expect(page.locator('.option-row input, input[id^="numeric-"]').first()).toBeVisible();
     await page.capture('student-attempt-active');
 
     // Stage 3E Data Leak Verification:
@@ -119,6 +120,9 @@ test.describe('Student Examination & Proctoring Suite', () => {
     // Select an option (radio or checkbox or numeric)
     const options = page.locator('.option-row input');
     const numericInput = page.locator('input[id^="numeric-"]');
+    const saved = page.waitForResponse((res) =>
+      res.request().method() === 'PATCH' && res.url().endsWith('/answer'),
+    );
     if ((await options.count()) > 0) {
       await options.first().click();
       await expect(page.getByText(/saved|saving/i).first()).toBeVisible();
@@ -126,6 +130,8 @@ test.describe('Student Examination & Proctoring Suite', () => {
       await numericInput.fill('42');
       await expect(page.getByText(/saved|saving/i).first()).toBeVisible();
     }
+
+    expect((await saved).status()).toBe(200);
 
     // Mark question for review
     const markBtn = page.locator('button:has-text("Mark for review")').first();

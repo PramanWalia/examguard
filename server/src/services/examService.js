@@ -25,6 +25,27 @@ const fail = (status, code, message, details) => new AppError(status, code, mess
 const nowIso = () => new Date().toISOString();
 const ANSWER_SAVE_GRACE_MS = 5_000;
 
+const getViolationCount = (attempt) => attempt?.violationCount ?? attempt?.violations?.length ?? 0;
+
+const maybeAutoSubmitOnViolation = async (attemptRepo, attempt, exam, nowStr = nowIso()) => {
+  if (!attempt || attempt.status !== 'in_progress') {
+    return { attempt, reached: false, limit: exam.settings?.violationLimit ?? 0 };
+  }
+  const settings = exam.settings || {};
+  const limit = settings.violationLimit ?? 0;
+  const reached =
+    limit > 0 && settings.autoSubmitOnViolation === true && getViolationCount(attempt) >= limit;
+  if (!reached) return { attempt, reached: false, limit };
+
+  const graded = gradeAttempt(attempt.questionSet, attempt.answers, gradeOptions(exam));
+  const finalized =
+    (await attemptRepo.finalizeIfInProgress(attempt.id, graded, {
+      submittedAt: nowStr,
+      finalizedBy: 'violation',
+    })) || (await attemptRepo.findById(attempt.id));
+  return { attempt: finalized, reached: true, limit };
+};
+
 const gradeOptions = (exam) => {
   const settings = exam.settings || {};
   return {
@@ -231,12 +252,35 @@ export const evaluateServerProctoringSignals = async (
   }
 
   let currentAttempt = attempt;
+  let heartbeatAlreadyAdvanced = false;
   for (const signal of signals) {
+    if (
+      signal.type === 'heartbeat_missed' &&
+      typeof repos.attemptRepo.recordHeartbeatMissedIfStale === 'function'
+    ) {
+      const updated = await repos.attemptRepo.recordHeartbeatMissedIfStale(
+        currentAttempt.id,
+        session.lastHeartbeatAt || null,
+        nowStr,
+        signal,
+      );
+      if (updated) {
+        currentAttempt = updated;
+        heartbeatAlreadyAdvanced = true;
+      }
+      continue;
+    }
     const updated = await repos.attemptRepo.recordViolation(currentAttempt.id, signal);
     if (updated) currentAttempt = updated;
   }
 
-  if (typeof repos.attemptRepo.updateClientContext === 'function') {
+  if (heartbeatAlreadyAdvanced) {
+    delete nextContextPatch.lastHeartbeatAt;
+  }
+  if (
+    Object.keys(nextContextPatch).length > 0 &&
+    typeof repos.attemptRepo.updateClientContext === 'function'
+  ) {
     const patched = await repos.attemptRepo.updateClientContext(
       currentAttempt.id,
       nextContextPatch,
@@ -522,7 +566,12 @@ export const startAttempt = async (repos, user, examId, clientContext = {}) => {
       throw fail(409, 'ALREADY_ATTEMPTED', 'You have already submitted this exam.');
     }
     const evaluated = await evaluateServerProctoringSignals(repos, existing, exam, clientContext);
-    return { attempt: evaluated, exam, created: false };
+    const { attempt: finalAttempt } = await maybeAutoSubmitOnViolation(
+      repos.attemptRepo,
+      evaluated,
+      exam,
+    );
+    return { attempt: finalAttempt, exam, created: false };
   }
 
   const now = new Date();
@@ -617,11 +666,6 @@ export const saveAnswer = async (repos, user, attemptId, body, clientContext = {
     ]);
   }
 
-  attempt = await evaluateServerProctoringSignals(repos, attempt, exam, clientContext, {
-    isAnswerSave: true,
-    now,
-  });
-
   const savedAt = now.toISOString();
   const saved = await repos.attemptRepo.saveAnswerIfNewer(
     attempt.id,
@@ -640,6 +684,13 @@ export const saveAnswer = async (repos, user, attemptId, body, clientContext = {
       { currentSeq: previous?.clientSeq ?? body.clientSeq },
     ]);
   }
+
+  const signaled = await evaluateServerProctoringSignals(repos, attempt, exam, clientContext, {
+    isAnswerSave: true,
+    now,
+  });
+  const latest = (await repos.attemptRepo.findById(attempt.id)) || signaled;
+  await maybeAutoSubmitOnViolation(repos.attemptRepo, latest, exam, savedAt);
   return { ...saved, serverTime: savedAt };
 };
 
@@ -664,24 +715,17 @@ export const recordHeartbeat = async (repos, user, attemptId, clientContext = {}
     now,
   });
 
-  const settings = exam.settings || {};
-  const limit = settings.violationLimit ?? 0;
-  const reached =
-    limit > 0 && settings.autoSubmitOnViolation === true && updated.violations.length >= limit;
-  let finalAttempt = updated;
-  if (reached) {
-    const graded = gradeAttempt(updated.questionSet, updated.answers, gradeOptions(exam));
-    finalAttempt =
-      (await repos.attemptRepo.finalizeIfInProgress(updated.id, graded, {
-        submittedAt: now.toISOString(),
-        finalizedBy: 'violation',
-      })) || (await repos.attemptRepo.findById(updated.id));
-  }
+  const { attempt: finalAttempt, reached, limit } = await maybeAutoSubmitOnViolation(
+    repos.attemptRepo,
+    updated,
+    exam,
+    now.toISOString(),
+  );
 
   return {
     attemptId: finalAttempt.id,
     status: finalAttempt.status,
-    violationCount: finalAttempt.violations.length,
+    violationCount: getViolationCount(finalAttempt),
     maxViolations: limit,
     autoSubmitted: reached && finalAttempt.status === 'submitted',
     serverTime: now.toISOString(),
@@ -712,24 +756,17 @@ export const recordViolation = async (repos, user, attemptId, body) => {
   });
   if (!updated) throw fail(409, 'INVALID_STATE', 'This attempt is no longer accepting violations.');
 
-  const settings = exam.settings || {};
-  const limit = settings.violationLimit ?? 0;
-  const reached =
-    limit > 0 && settings.autoSubmitOnViolation === true && updated.violations.length >= limit;
-  let finalAttempt = updated;
-  if (reached) {
-    const graded = gradeAttempt(updated.questionSet, updated.answers, gradeOptions(exam));
-    finalAttempt =
-      (await repos.attemptRepo.finalizeIfInProgress(updated.id, graded, {
-        submittedAt: now,
-        finalizedBy: 'violation',
-      })) || (await repos.attemptRepo.findById(updated.id));
-  }
+  const { attempt: finalAttempt, reached, limit } = await maybeAutoSubmitOnViolation(
+    repos.attemptRepo,
+    updated,
+    exam,
+    now,
+  );
 
   return {
     type: body.type,
     occurredAt: now,
-    violationCount: finalAttempt.violations.length,
+    violationCount: getViolationCount(finalAttempt),
     maxViolations: limit,
     autoSubmitted: reached && finalAttempt.status === 'submitted',
     attemptStatus: finalAttempt.status,
@@ -788,7 +825,7 @@ export const getAttempt = async (repos, user, attemptId) => {
     expiresAt: current.expiresAt,
     submittedAt: current.submittedAt,
     answerCount: Object.keys(current.answers).length,
-    violationCount: current.violations.length,
+    violationCount: getViolationCount(current),
     serverTime: nowIso(),
   };
 };
@@ -880,18 +917,32 @@ export const monitorExam = async (repos, user, examId, query) => {
     if (!lastHb) continue;
     const gapSec = (now.getTime() - new Date(lastHb).getTime()) / 1000;
     if (gapSec > heartbeatTimeoutSec) {
-      await repos.attemptRepo.recordViolation(attempt.id, {
+      const signal = {
         type: 'heartbeat_missed',
         source: 'server',
         meta: { gapSeconds: Math.round(gapSec), thresholdSeconds: heartbeatTimeoutSec },
         occurredAt: now.toISOString(),
-      });
-      if (typeof repos.attemptRepo.updateClientContext === 'function') {
-        await repos.attemptRepo.updateClientContext(attempt.id, {
-          lastHeartbeatAt: now.toISOString(),
-        });
+      };
+      let updated = null;
+      if (typeof repos.attemptRepo.recordHeartbeatMissedIfStale === 'function') {
+        updated = await repos.attemptRepo.recordHeartbeatMissedIfStale(
+          attempt.id,
+          attempt.clientSession?.lastHeartbeatAt || null,
+          now.toISOString(),
+          signal,
+        );
+      } else {
+        updated = await repos.attemptRepo.recordViolation(attempt.id, signal);
+        if (typeof repos.attemptRepo.updateClientContext === 'function') {
+          await repos.attemptRepo.updateClientContext(attempt.id, {
+            lastHeartbeatAt: now.toISOString(),
+          });
+        }
       }
-      updatedAny = true;
+      if (updated) {
+        await maybeAutoSubmitOnViolation(repos.attemptRepo, updated, exam, now.toISOString());
+        updatedAny = true;
+      }
     }
   }
   if (updatedAny) {
@@ -988,7 +1039,7 @@ export const exportResults = async (repos, user, examId) => {
         attempt.gradedPayload.percentage,
         attempt.gradedPayload.passed,
         attempt.submittedAt,
-        attempt.violations.length,
+        getViolationCount(attempt),
       ];
     })
     .sort((left, right) => right[3] - left[3] || String(left[0]).localeCompare(String(right[0])));

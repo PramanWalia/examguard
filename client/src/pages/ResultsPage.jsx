@@ -16,7 +16,7 @@ const downloadBlob = (blob, filename) => {
   link.href = url;
   link.download = filename;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 export const ResultsPage = () => {

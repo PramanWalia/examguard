@@ -18,7 +18,7 @@ import { answerSchema, heartbeatSchema, violationSchema } from '../validators/at
 export const attemptRouter = Router();
 
 const clientContextFrom = (req) => ({
-  ip: req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || null,
+  ip: req.ip || null,
   userAgent: req.get('user-agent') || null,
 });
 

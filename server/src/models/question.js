@@ -20,14 +20,13 @@ const schema = new mongoose.Schema({
 
 schema.index({ createdBy: 1, subject: 1, topic: 1, difficulty: 1 });
 schema.index({ subject: 'text', topic: 'text', prompt: 'text' });
-schema.pre('validate', function validateQuestion(next) {
+schema.pre('validate', function validateQuestion() {
   const invalidChoice = this.type !== 'numeric' && (this.options.length < 2 || !this.correctOptionIds.length);
   const invalidNumeric = this.type === 'numeric' && (this.options.length > 0 || !Number.isFinite(this.numericAnswer));
-  if (invalidChoice || invalidNumeric) return next(new Error('Invalid question shape.'));
+  if (invalidChoice || invalidNumeric) throw new Error('Invalid question shape.');
   if (this.type === 'single_choice' && this.correctOptionIds.length !== 1) {
-    return next(new Error('Single choice needs one answer.'));
+    throw new Error('Single choice needs one answer.');
   }
-  return next();
 });
 export const QuestionModel =
   mongoose.models.ExamGuardQuestion || mongoose.model('ExamGuardQuestion', schema);

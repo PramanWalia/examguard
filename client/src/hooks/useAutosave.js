@@ -92,11 +92,11 @@ export const useAutosave = (
 
   const flush = useCallback(async () => {
     if (processingRef.current) return flushPromiseRef.current;
-    if (!attemptId) return undefined;
+    if (!attemptId) return true;
 
     processingRef.current = true;
     flushPromiseRef.current = (async () => {
-      setStatus('saving');
+      if (mountedRef.current) setStatus('saving');
       try {
         while (queueRef.current.size > 0) {
           const [itemId, entry] = queueRef.current.entries().next().value;
@@ -117,17 +117,18 @@ export const useAutosave = (
                 queueRef.current.delete(itemId);
               }
               lastQueuedRef.current.set(itemId, serialize(entry.answer));
-              setLastSavedAt(new Date().toISOString());
+              if (mountedRef.current) setLastSavedAt(new Date().toISOString());
               updatePending();
               break;
             } catch (error) {
               const apiError = getApiError(error);
+              const httpStatus = error?.response?.status;
 
-              if (apiError.code === 'ATTEMPT_EXPIRED') {
+              if (apiError.code === 'ATTEMPT_EXPIRED' || apiError.code === 'INVALID_STATE') {
                 queueRef.current.clear();
                 updatePending();
                 onExpiredRef.current?.();
-                return;
+                return false;
               }
 
               if (apiError.code === 'STALE_CLIENT_SEQ') {
@@ -139,19 +140,26 @@ export const useAutosave = (
                 }
               }
 
-              attempt += 1;
-              if (attempt >= maxRetries) {
-                setStatus('error');
-                return;
+              // Non-retryable 4xx errors (excluding timeout/rate-limit) fail fast.
+              if (httpStatus >= 400 && httpStatus < 500 && httpStatus !== 408 && httpStatus !== 429 && apiError.code !== 'STALE_CLIENT_SEQ') {
+                if (mountedRef.current) setStatus('error');
+                return false;
               }
 
-              setStatus('offline');
+              attempt += 1;
+              if (attempt >= maxRetries) {
+                if (mountedRef.current) setStatus('error');
+                return false;
+              }
+
+              if (mountedRef.current) setStatus('offline');
               await sleep(300 * 2 ** attempt);
             }
           }
         }
 
         if (mountedRef.current) setStatus('saved');
+        return true;
       } finally {
         processingRef.current = false;
         flushPromiseRef.current = null;

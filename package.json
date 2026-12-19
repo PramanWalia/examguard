@@ -19,7 +19,13 @@
     "test:client": "npm run test --workspace @examguard/client"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "test-exclude": {
+      "minimatch": "^11.0.8"
+    }
   },
   "msw": {
     "workerDirectory": [

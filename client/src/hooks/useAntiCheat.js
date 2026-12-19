@@ -29,7 +29,7 @@ export const useAntiCheat = (
   );
 
   const questionAreaRef = useRef(null);
-  const lastEventAtRef = useRef(0);
+  const lastEventAtByKeyRef = useRef(new Map());
   const attemptIdRef = useRef(attemptId);
   const configRef = useRef({ maxViolations, autoSubmit, onAutoSubmit, onExpired });
   const mountedRef = useRef(true);
@@ -51,9 +51,15 @@ export const useAntiCheat = (
       if (!enabled || !attemptIdRef.current) return;
 
       const now = Date.now();
-      // Blur and visibilitychange often fire together for one tab switch.
-      if (now - lastEventAtRef.current < EVENT_DEBOUNCE_MS) return;
-      lastEventAtRef.current = now;
+      // Group blur and visibilitychange so one tab switch counts once,
+      // while allowing distinct consecutive violations (e.g., fullscreen exit + shortcut).
+      const debounceKey =
+        type === VIOLATION_TYPES.TAB_HIDDEN || type === VIOLATION_TYPES.WINDOW_BLUR
+          ? 'focus_loss'
+          : type;
+      const lastAt = lastEventAtByKeyRef.current.get(debounceKey) || 0;
+      if (now - lastAt < EVENT_DEBOUNCE_MS) return;
+      lastEventAtByKeyRef.current.set(debounceKey, now);
 
       setViolationCount((count) => {
         const optimistic = count + 1;
@@ -85,7 +91,14 @@ export const useAntiCheat = (
         if (data.autoSubmitted) configRef.current.onAutoSubmit?.(data);
       } catch (error) {
         const apiError = getApiError(error);
-        if (apiError.code === 'ATTEMPT_EXPIRED') configRef.current.onExpired?.();
+        if (apiError.code === 'ATTEMPT_EXPIRED') {
+          configRef.current.onExpired?.();
+          return;
+        }
+        if (mountedRef.current) {
+          setViolationCount((count) => Math.max(0, count - 1));
+          setWarning((current) => (current?.pending ? null : current));
+        }
       }
     },
     [enabled],
@@ -105,13 +118,19 @@ export const useAntiCheat = (
     };
     const onKeyDown = (event) => {
       const key = event.key?.toLowerCase();
-      const blocked =
-        event.key === 'F12' ||
+      const mod = event.ctrlKey || event.metaKey;
+      const devToolsCombo =
         (event.ctrlKey && event.shiftKey && ['i', 'j', 'c'].includes(key)) ||
-        (event.ctrlKey && key === 'u');
+        (event.metaKey && event.altKey && ['i', 'j', 'c'].includes(key));
+      const blocked = event.key === 'F12' || devToolsCombo || (mod && key === 'u');
       if (blocked) {
         event.preventDefault();
-        record(VIOLATION_TYPES.SHORTCUT, { key: event.key, ctrl: event.ctrlKey, shift: event.shiftKey });
+        record(VIOLATION_TYPES.SHORTCUT, {
+          key: event.key,
+          ctrl: event.ctrlKey,
+          shift: event.shiftKey,
+          ...(event.metaKey ? { meta: true } : {}),
+        });
       }
     };
 

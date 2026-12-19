@@ -30,9 +30,7 @@ export const createApp = ({ repos = createRepositoryFactory() } = {}) => {
       origin(origin, callback) {
         if (!origin) return callback(null, true);
         const cleanOrigin = origin.replace(/\/+$/, '');
-        const isAllowed =
-          allowedOrigins.includes(cleanOrigin) ||
-          cleanOrigin.endsWith('.vercel.app');
+        const isAllowed = allowedOrigins.includes(cleanOrigin);
         if (isAllowed) return callback(null, true);
         return callback(new AppError(403, 'FORBIDDEN', 'Origin not allowed.'));
       },

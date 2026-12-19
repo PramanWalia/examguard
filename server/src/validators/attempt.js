@@ -36,14 +36,10 @@ export const violationSchema = z
       'paste',
       'context_menu',
       'shortcut',
-      'heartbeat_missed',
-      'long_answer_gap',
-      'ip_change',
-      'user_agent_change',
       'other',
     ]),
     meta: z
-      .record(z.unknown())
+      .record(z.string(), z.unknown())
       .refine((meta) => JSON.stringify(meta).length <= 2048, 'Meta must be at most 2 KB.')
       .optional(),
   })

@@ -62,7 +62,7 @@ const questionInput = (index, createdBy, timestamp) => {
           : `Which statement about ${topic} is correct?`,
     options,
     correctOptionIds,
-    numericAnswer: type === 'numeric' ? (index + 1) * 2 : null,
+    numericAnswer: type === 'numeric' ? (index + 1) * 4 : null,
     explanation: `This ${topic} item checks recall of the core rule demonstrated in the worked example.`,
     defaultMarks: index % 4 === 0 ? 2 : 1,
     negativeMarks: index % 7 === 0 ? 0.5 : 0,
