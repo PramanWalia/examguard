@@ -13,16 +13,16 @@
 @layer base {
   :root {
     color-scheme: light;
-    --chart-ink: #146546;
-    --chart-grid: #dfe2da;
-    --chart-label: #657068;
+    --chart-ink: #2656ed;
+    --chart-grid: #dfe4ee;
+    --chart-label: #626f85;
   }
 
   html.dark {
     color-scheme: dark;
-    --chart-ink: #89c9a7;
-    --chart-grid: #3a463f;
-    --chart-label: #a1aba5;
+    --chart-ink: #93baff;
+    --chart-grid: #364258;
+    --chart-label: #a9b6ca;
   }
 
   html {
@@ -66,11 +66,11 @@
 
 @layer components {
   .page {
-    @apply mx-auto w-full max-w-[90rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8;
+    @apply mx-auto w-full max-w-[84rem] px-4 py-6 sm:px-8 lg:px-12 lg:py-10;
   }
 
   .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-soft dark:shadow-none dark:border-slate-800 dark:bg-slate-900;
+    @apply rounded-2xl border border-slate-200 bg-white shadow-soft dark:shadow-none dark:border-slate-800 dark:bg-slate-900;
   }
 
   .panel {
@@ -88,7 +88,7 @@
   .input,
   .select,
   .textarea {
-    @apply block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 transition-colors placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500;
+    @apply block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 transition-colors placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500;
   }
 
   .textarea {
@@ -100,11 +100,11 @@
   }
 
   .btn {
-    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55;
   }
 
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800 dark:bg-brand-200 dark:text-brand-950 dark:hover:bg-brand-100;
+    @apply btn font-semibold bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800 dark:bg-brand-200 dark:text-brand-950 dark:hover:bg-brand-100;
   }
 
   .btn-secondary {
@@ -149,7 +149,7 @@
   }
 
   .badge-green {
-    @apply badge bg-brand-50 text-brand-700 dark:bg-emerald-950/70 dark:text-emerald-300;
+    @apply badge bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300;
   }
 
   .badge-amber {
@@ -233,7 +233,7 @@
   }
 
   .palette-cell {
-    @apply flex aspect-square w-full max-w-11 items-center justify-center rounded-full border text-sm font-semibold transition-colors;
+    @apply flex aspect-square w-full max-w-11 items-center justify-center rounded-xl border text-sm font-semibold transition-colors;
   }
 
   .palette-cell:hover {
@@ -257,7 +257,7 @@
   }
 
   .attempt-shell {
-    @apply flex min-h-[100dvh] flex-col bg-slate-100 dark:bg-slate-950;
+    @apply flex min-h-[100dvh] flex-col bg-slate-50 dark:bg-slate-950;
   }
 
   .attempt-topbar {
@@ -265,7 +265,7 @@
   }
 
   .attempt-timer {
-    @apply rounded-lg bg-slate-100 px-3 py-1.5 text-lg font-semibold dark:bg-slate-800 tabular-nums text-slate-800 dark:text-slate-100;
+    @apply rounded-xl bg-brand-50 px-3 py-1.5 text-lg font-semibold dark:bg-slate-800 tabular-nums text-slate-800 dark:text-slate-100;
   }
 
   .attempt-timer.is-warning {
@@ -286,7 +286,7 @@
   }
 
   .stat-value {
-    @apply mt-2 text-3xl font-medium text-slate-900 dark:text-white;
+    @apply mt-2 text-[32px] tracking-tight leading-tight font-semibold text-slate-900 dark:text-white;
   }
 
   .stat-label {
@@ -298,27 +298,19 @@
   }
 
   .summary-grid {
-    @apply card grid grid-cols-2 sm:grid-cols-4;
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4;
   }
 
-  .summary-grid .stat-card {
-    @apply rounded-none border-0 bg-transparent p-4 shadow-none sm:p-5;
-  }
-
-  .summary-grid .stat-card:nth-child(even) {
-    @apply border-l;
-  }
-
-  .summary-grid .stat-card:nth-child(n+3) {
-    @apply border-t sm:border-t-0;
-  }
-
-  .summary-grid .stat-card:nth-child(3) {
-    @apply sm:border-l;
+  .summary-grid .stat-card:first-child {
+    @apply border-brand-600 bg-brand-600 text-white dark:border-brand-700 dark:bg-brand-800;
   }
 
   .summary-grid .stat-card:first-child .stat-value {
-    @apply text-brand-700 dark:text-brand-300;
+    @apply text-white;
+  }
+
+  .summary-grid .stat-card:first-child :is(.stat-label, .text-xs) {
+    @apply text-brand-50;
   }
 
   .scrollbar-thin {
@@ -334,4 +326,217 @@
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Account pages */
+@layer components {
+  .auth-screen .input, .auth-screen .select {
+    @apply min-h-12;
+  }
+
+  .auth-screen .btn-primary {
+    @apply min-h-12;
+  }
+
+  .feature-panel {
+    @apply relative isolate flex w-full flex-col overflow-hidden rounded-2xl text-white lg:rounded-[28px];
+    background: #10349b;
+  }
+
+  .feature-art {
+    @apply relative flex min-h-48 flex-1 items-center lg:min-h-[320px];
+  }
+
+  .feature-art img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 41%;
+    mask-image: linear-gradient(black 85%, transparent);
+  }
+
+
+  .feature-body {
+    @apply relative mx-auto w-full max-w-2xl p-5 pt-2 lg:px-[3.5vw] lg:pb-8;
+  }
+
+  .feature-arrow {
+    @apply grid h-11 w-11 place-items-center rounded-full border border-white/40 text-white transition-colors hover:bg-white/15 focus-visible:outline-white;
+  }
+}
+
+/* Motion conveys a state change. Timers and exam prompts always stay still. */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-primary, .btn-secondary, .btn-danger, .btn-ghost, .feature-arrow {
+    transition: transform 140ms ease-out, background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+  }
+
+  :is(.btn-primary, .btn-secondary, .btn-danger, .btn-ghost, .feature-arrow):active:not(:disabled) {
+    transform: scale(.98);
+  }
+
+  .icon-change {
+    animation: icon-change 220ms ease-out;
+  }
+
+  .draw-check {
+    stroke-dasharray: 32;
+    animation: draw-check 360ms ease-out;
+  }
+
+  .stat-value {
+    animation: roll-in 320ms cubic-bezier(.22,1,.36,1);
+  }
+
+  .skeleton {
+    background-image: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .16) 50%, transparent 60%);
+    background-size: 240% 100%;
+    animation: shimmer 1.4s ease-out 3;
+  }
+
+  .feature-art {
+    animation: reveal 480ms cubic-bezier(.22,1,.36,1);
+  }
+
+  [role="switch"]:active > span {
+    scale: 1.15 .93;
+  }
+  [role="switch"] > span {
+    transition: transform 200ms ease-out, scale 140ms ease-out;
+  }
+  .btn-primary[aria-busy="true"] {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary[aria-busy="true"]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: currentColor;
+    transform-origin: left;
+    animation: progress 2s cubic-bezier(.22,1,.36,1) forwards;
+  }
+}
+
+@keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+@keyframes reveal { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes icon-change { from { opacity: 0; transform: rotate(-25deg); filter: blur(2px); } }
+@keyframes roll-in { from { transform: translateY(6px); opacity: 0; } }
+@keyframes draw-check { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+@layer components {
+  .exam-tabs {
+    @apply relative grid w-full grid-cols-4 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900 sm:max-w-md;
+  }
+
+  .tab-slide {
+    @apply absolute inset-y-1 left-1 rounded-lg bg-white shadow-sm transition-transform duration-300 dark:bg-slate-700;
+    width: calc((100% - 8px) / 4);
+  }
+
+  .exam-tabs button { overflow-wrap: normal; }
+
+  @media (max-width: 1279px) {
+    .builder-actions {
+      @apply -mx-4 sm:-mx-8 lg:-mx-12;
+    }
+    .builder-actions .panel {
+      @apply grid grid-cols-2 items-center gap-2 rounded-b-none px-4 py-3 shadow-lg;
+    }
+    .builder-actions .panel > p:first-child, .builder-actions > p {
+      display: none;
+    }
+    .builder-actions .panel > p {
+      @apply m-0 text-xs;
+    }
+    .builder-actions .panel > .builder-publish {
+      @apply col-span-2 row-start-2 mt-0 grid-cols-2;
+    }
+    .builder-actions .panel > .builder-steps {
+      @apply mt-0 justify-end gap-0;
+    }
+    .builder-actions .panel > .builder-steps button {
+      @apply px-2;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer { animation: show-menu 200ms ease-out; transform-origin: top right; }
+  .modal-card { animation: menu-in 180ms ease-out; }
+  .page > :is(section, div) { animation: appear 180ms ease-out; }
+}
+@keyframes show-menu { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes menu-in { from { opacity: 0; transform: scale(.985) translateY(4px); } }
+@keyframes appear { from { opacity: .35; } }
+
+.delete-button {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.delete-button::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #fff;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 140ms ease-out;
+}
+
+.delete-button:active:not(:disabled)::after {
+  transform: scaleX(1);
+  transition-duration: var(--hold-time);
+  transition-timing-function: linear;
+}
+
+details:not([open]) .auth-guide {
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(90deg,#10349b 10%,#10349bf2 51%,#10349b00 78%), url('/flight.svg') right 29% / 61% auto no-repeat, #10349b;
+  min-height: 84px;
+}
+
+details:not([open]) .auth-guide .lucide {
+  padding: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #10235ca8;
+}
+.summary-grid .stat-card:first-child {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.summary-grid .stat-card:first-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/flight.svg') right 35% / auto 120% no-repeat;
+  mask-image: linear-gradient(100deg, transparent 36%, black);
+  opacity: .33;
+}
+
+@media (max-width: 360px) {
+  .exam-tabs button { font-size: 11px; }
+  .exam-tabs button span { display: block; }
+  header a[href="/dashboard"] { font-size: 18px; }
+  header a[href="/dashboard"] img { width: 30px; }
 }

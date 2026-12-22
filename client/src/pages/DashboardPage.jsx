@@ -52,7 +52,7 @@ const TeacherDashboard = () => {
         <StatCard label="Drafts" value={query.isPending ? '—' : summary.draft ?? 0} />
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(17rem,1fr)]">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.8fr)_minmax(17rem,1fr)]">
         <section>
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Recent exams</h2>
@@ -172,9 +172,9 @@ const AdminDashboard = () => {
         <StatCard hint="Currently running" label="Live exams" value={examsQuery.isPending ? '—' : examSummary.live ?? 0} />
       </div>
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="panel">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-slate-950 dark:text-white">Newest accounts</h2>
             <Link className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300" to="/users">
               View all

@@ -111,7 +111,7 @@ export const SortableQuestion = ({ item, index, onRemove }) => {
     <li
       className={cn(
         'flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900',
-        isDragging && 'relative z-10 shadow-xl ring-2 ring-brand-400',
+        isDragging && 'relative z-10 shadow-xl ring-2 ring-brand-400 bg-brand-50 dark:bg-brand-950',
       )}
       ref={setNodeRef}
       style={style}
@@ -256,16 +256,17 @@ export const ExamStepNav = ({ step, onSelectStep }) => (
     {steps.map((item) => {
       const state = step === item.id ? 'current' : step > item.id ? 'done' : 'todo';
       return (
-        <li className="flex-1" key={item.id}>
+        <li className={cn("sm:flex-1", state === "current" && "flex-1")} key={item.id}>
           <button
             className={cn(
-              'flex min-h-10 w-full items-center justify-center gap-2 rounded-lg px-2.5 text-xs font-semibold transition-colors sm:text-sm',
+              'flex min-h-10 w-full items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold transition-colors sm:gap-2 sm:text-sm',
               state === 'current' && 'bg-brand-600 text-white',
               state === 'done' &&
                 'bg-brand-50 text-brand-800 hover:bg-brand-100 dark:bg-brand-950/60 dark:text-brand-200 dark:hover:bg-brand-950',
               state === 'todo' &&
                 'text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800',
             )}
+            aria-current={state === 'current' ? 'step' : undefined}
             onClick={() => onSelectStep(item.id)}
             type="button"
           >
@@ -275,9 +276,9 @@ export const ExamStepNav = ({ step, onSelectStep }) => (
                 state === 'current' ? 'bg-white/20' : 'bg-slate-200 dark:bg-slate-700',
               )}
             >
-              {state === 'done' ? <Check /> : item.id}
+              {state === 'done' ? <Check className="draw-check" /> : item.id}
             </span>
-            <span className="whitespace-nowrap">{item.label}</span>
+            <span className={cn("whitespace-nowrap", state !== 'current' && 'max-sm:sr-only')}>{item.label}</span>
           </button>
         </li>
       );

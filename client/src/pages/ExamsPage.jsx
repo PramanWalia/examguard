@@ -1,13 +1,13 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { useOutletContext, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import apiClient, { unwrap, unwrapMeta } from '../api/client';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { EmptyState, ErrorState } from '../components/States';
-import { Badge, Input, PageHeader, Pagination, Select, StatCard } from '../components/ui';
+import { Badge, ConfirmDialog, Input, PageHeader, Pagination, Select, StatCard } from '../components/ui';
 import { getApiError } from '../utils/errors';
 import { formatDateTime, formatDuration, phaseMeta, statusMeta } from '../utils/format';
 
@@ -15,11 +15,16 @@ export const ExamsPage = () => {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const { forget } = useOutletContext();
+  const [deleting, setDeleting] = useState(null);
   const queryClient = useQueryClient();
   const q = useDebouncedValue(search, 300);
   const deleteExam = useMutation({
     mutationFn: (id) => apiClient.delete(`/exams/${id}`),
-    onSuccess: async () => {
+    onSuccess: async (_response, id) => {
+      queryClient.removeQueries({ queryKey: ['exam', id], exact: true });
+      forget('/exams/' + id);
+      setDeleting(null);
       toast.success('Exam deleted.');
       await queryClient.invalidateQueries({ queryKey: ['exams'] });
     },
@@ -160,11 +165,7 @@ export const ExamsPage = () => {
                   <button
                     className="btn-ghost btn-sm text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/30"
                     disabled={deleteExam.isPending}
-                    onClick={() => {
-                      if (window.confirm(`Delete "${exam.title}"? This also removes its attempts and cannot be undone.`)) {
-                        deleteExam.mutate(exam.id);
-                      }
-                    }}
+                    onClick={() => setDeleting(exam)}
                     type="button"
                   >
                     Delete
@@ -177,6 +178,16 @@ export const ExamsPage = () => {
       )}
 
       <Pagination label="exams" meta={meta} onPageChange={setPage} />
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Delete exam?"
+        message={'Deleting “' + deleting?.title + '” also removes its attempts. This cannot be undone.'}
+        confirmLabel="Delete exam"
+        danger
+        busy={deleteExam.isPending}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => deleteExam.mutate(deleting.id)}
+      />
     </section>
   );
 };

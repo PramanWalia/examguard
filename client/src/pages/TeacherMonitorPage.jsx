@@ -60,7 +60,7 @@ export const TeacherMonitorPage = () => {
         title="Live monitor"
       >
         <p className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+          <span className="inline-block h-2 w-2 rounded-full bg-brand-500" />
           Auto-refreshing every 10 seconds
           {meta?.serverTime && <span>· server time {formatDateTime(meta.serverTime)}</span>}
         </p>

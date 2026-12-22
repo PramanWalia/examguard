@@ -8,7 +8,6 @@ import { AppRoutes } from './components/AppRoutes';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { registerAuthCacheCleaner, useAuthStore } from './store/authStore';
 import '@fontsource-variable/dm-sans';
-import '@fontsource-variable/newsreader';
 import './styles.css';
 
 // In development, mock API is opt-in via VITE_USE_MOCK=true. In production, always false.
@@ -73,14 +72,14 @@ const App = () => (
       toastOptions={{
         duration: 4000,
         style: {
-          background: '#1b2420',
-          color: '#f8f8f5',
+          background: '#161d2d',
+          color: '#f6f7fb',
           fontSize: '14px',
           borderRadius: '12px',
           padding: '10px 14px',
         },
-        success: { iconTheme: { primary: '#89c9a7', secondary: '#1b2420' } },
-        error: { iconTheme: { primary: '#f87171', secondary: '#1b2420' } },
+        success: { duration: 2200, iconTheme: { primary: '#93baff', secondary: '#161d2d' } },
+        error: { iconTheme: { primary: '#f87171', secondary: '#161d2d' } },
       }}
     />
   </QueryClientProvider>

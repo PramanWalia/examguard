@@ -2,6 +2,7 @@ import { Eye, EyeOff, X } from 'lucide-react';
 import { forwardRef, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
+import { DeleteButton } from './DeleteButton';
 import { cn } from '../utils/cn';
 import { initials } from '../utils/format';
 
@@ -9,7 +10,7 @@ export const PageHeader = ({ kicker, title, description, actions, children }) =>
   <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
     <div className="min-w-0 flex-[1_1_18rem]">
       {kicker && <p className="mb-2 text-[13px] font-medium text-brand-700 dark:text-brand-300">{kicker}</p>}
-      <h1 className="text-balance font-display text-4xl font-medium leading-tight text-slate-950 dark:text-white sm:text-[40px]">{title}</h1>
+      <h1 className="text-balance text-[30px] font-semibold tracking-[-.04em] leading-tight text-slate-950 dark:text-white sm:text-4xl">{title}</h1>
       {description && <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-600 dark:text-slate-400">{description}</p>}
       {children}
     </div>
@@ -29,7 +30,7 @@ export const Badge = ({ tone = 'slate', children, className }) => (
 export const StatCard = ({ label, value, hint }) => (
   <div className="stat-card">
     <p className="stat-label">{label}</p>
-    <p className="stat-value">{value}</p>
+    <p className="stat-value" key={typeof value === "number" ? value : undefined}>{value}</p>
     {hint && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
   </div>
 );
@@ -55,7 +56,7 @@ export const Field = ({ label, htmlFor, error, hint, required, children, classNa
     )}
     {children}
     {hint && !error && <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
-    {error && <p className="field-error">{error}</p>}
+    {error && <p role="alert" className="field-error">{error}</p>}
   </div>
 );
 
@@ -118,12 +119,9 @@ export const Modal = ({ open, onClose, title, description, children, footer, siz
     previousFocus.current = document.activeElement;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const focusTimer = window.setTimeout(() => {
-      const focusable = cardRef.current?.querySelector(
-        'input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])',
-      );
-      focusable?.focus();
-    }, 30);
+    const initialFocus = cardRef.current?.querySelector('[data-focus-first]') ||
+      cardRef.current?.querySelector('input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])');
+    initialFocus?.focus();
 
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -151,7 +149,6 @@ export const Modal = ({ open, onClose, title, description, children, footer, siz
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = originalOverflow;
-      window.clearTimeout(focusTimer);
       previousFocus.current?.focus?.();
     };
   }, [open]);
@@ -188,7 +185,7 @@ export const Modal = ({ open, onClose, title, description, children, footer, siz
           </button>
         </div>
         {children}
-        {footer && <div className="mt-6 flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 dark:border-slate-800 sm:flex-row sm:justify-end">{footer}</div>}
+        {footer && <div className="sticky -bottom-5 z-10 -mx-5 -mb-5 mt-6 flex flex-col-reverse gap-2 border-t border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:flex-row sm:justify-end sm:px-6">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -200,9 +197,13 @@ export const ConfirmDialog = ({ open, onClose, onConfirm, title, message, confir
     footer={
       <>
         <button className="btn-secondary" disabled={busy} onClick={onClose} type="button">Cancel</button>
-        <button className={danger ? 'btn-danger' : 'btn-primary'} disabled={busy} onClick={onConfirm} type="button">
-          {busy ? 'Working…' : confirmLabel}
-        </button>
+        {danger ? (
+          <DeleteButton busy={busy} label={confirmLabel} onConfirm={onConfirm} />
+        ) : (
+          <button className="btn-primary" disabled={busy} onClick={onConfirm} type="button">
+            {busy ? 'Working…' : confirmLabel}
+          </button>
+        )}
       </>
     }
     onClose={onClose}
@@ -211,11 +212,12 @@ export const ConfirmDialog = ({ open, onClose, onConfirm, title, message, confir
     title={title}
   >
     <p className="text-sm leading-6 text-slate-600 dark:text-slate-400">{message}</p>
+    {danger && <p className="muted mt-3">Hold and release to delete, or select the button twice to confirm.</p>}
   </Modal>
 );
 
 export const Pagination = ({ meta, onPageChange, label = 'items' }) => {
-  if (!meta || meta.totalPages <= 1) return null;
+  if (!meta?.totalPages || meta.totalPages <= 1) return null;
   return (
     <div className="mt-5 flex flex-col items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-400 sm:flex-row">
       <p>

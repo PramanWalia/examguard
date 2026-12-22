@@ -1,16 +1,20 @@
+import { useState } from 'react';
+import { useRecentPage } from '../components/QuickSearch';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useOutletContext, Link, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
 import apiClient, { unwrap } from '../api/client';
 import { ErrorState, LoadingState } from '../components/States';
-import { Badge, CopyButton, PageHeader } from '../components/ui';
+import { Badge, ConfirmDialog, CopyButton, PageHeader } from '../components/ui';
 import { useCopy } from '../hooks/useCopy';
 import { getApiError } from '../utils/errors';
 import { formatDateTime, formatDuration, phaseMeta, statusMeta } from '../utils/format';
 
 export const ExamOverviewPage = () => {
   const { examId } = useParams();
+  const { forget } = useOutletContext();
+  const [deleting, setDeleting] = useState(null);
   const queryClient = useQueryClient();
   const copy = useCopy();
   const navigate = useNavigate();
@@ -49,8 +53,11 @@ export const ExamOverviewPage = () => {
   });
 
   const deleteExam = useMutation({
-    mutationFn: () => apiClient.delete(`/exams/${examId}`),
-    onSuccess: async () => {
+    mutationFn: (id) => apiClient.delete(`/exams/${id}`),
+    onSuccess: async (_response, id) => {
+      queryClient.removeQueries({ queryKey: ['exam', id], exact: true });
+      forget('/exams/' + id);
+      setDeleting(null);
       toast.success('Exam deleted.');
       await queryClient.invalidateQueries({ queryKey: ['exams'] });
       navigate('/exams', { replace: true });
@@ -58,6 +65,7 @@ export const ExamOverviewPage = () => {
     onError: (error) => toast.error(getApiError(error).message),
   });
 
+  useRecentPage(query.data?.title);
   if (query.isPending) return <LoadingState label="Loading exam" />;
   if (query.isError) return <ErrorState message={getApiError(query.error).message} onRetry={query.refetch} />;
 
@@ -94,11 +102,7 @@ export const ExamOverviewPage = () => {
             <button
               className="btn-ghost text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950/30"
               disabled={deleteExam.isPending}
-              onClick={() => {
-                if (window.confirm(`Delete "${exam.title}"? This also removes its attempts and cannot be undone.`)) {
-                  deleteExam.mutate();
-                }
-              }}
+              onClick={() => setDeleting(exam)}
               type="button"
             >
               Delete
@@ -238,6 +242,16 @@ export const ExamOverviewPage = () => {
           <Link className="btn-secondary" to={`/exams/${exam.id}/analytics`}>Analytics</Link>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Delete exam?"
+        message={'Deleting “' + deleting?.title + '” also removes its attempts. This cannot be undone.'}
+        confirmLabel="Delete exam"
+        danger
+        busy={deleteExam.isPending}
+        onClose={() => setDeleting(null)}
+        onConfirm={() => deleteExam.mutate(deleting.id)}
+      />
     </section>
   );
 };

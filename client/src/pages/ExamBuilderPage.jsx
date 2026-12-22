@@ -419,7 +419,7 @@ export const ExamBuilderPage = () => {
                 </Field>
               </div>
               <Field
-                hint="Students never see results before the API releases them."
+                hint="Choose when students can see their scores."
                 htmlFor="exam-result-mode"
                 label="Release results"
               >
@@ -617,37 +617,43 @@ export const ExamBuilderPage = () => {
           )}
         </div>
 
-        <aside className="space-y-3 xl:sticky xl:top-6 xl:self-start">
+        <aside className="builder-actions sticky bottom-0 z-10 space-y-3 xl:bottom-auto xl:top-6 xl:self-start">
           <div className="panel">
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-              Draft status
+              Exam preview
             </p>
             <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
               {items.length} questions · {totalMarks} marks
             </p>
-            <div className="mt-3 grid gap-2">
+            <div className="mt-2 hidden rounded-xl bg-brand-50 p-4 text-brand-900 dark:bg-brand-950 dark:text-brand-100 xl:block">
+              <p className="line-clamp-2 font-semibold">{title?.trim() || 'Untitled exam'}</p>
+              <p className="mt-1 text-sm">{watch('durationMinutes') || '—'} minutes</p>
+            </div>
+            <div className="builder-publish mt-3 grid gap-2">
               <button
                 className="btn-secondary w-full"
+                aria-busy={mutation.isPending && !mutation.variables?.publish}
                 disabled={mutation.isPending}
                 onClick={() => save(false)}
                 type="button"
               >
-                {mutation.isPending ? 'Saving…' : 'Save draft'}
+                {mutation.isPending && !mutation.variables?.publish ? 'Saving…' : 'Save draft'}
               </button>
               <button
                 className="btn-primary w-full"
+                aria-busy={mutation.isPending && mutation.variables?.publish}
                 disabled={mutation.isPending}
                 onClick={() => save(true)}
                 type="button"
               >
-                {mutation.isPending
-                  ? 'Working…'
+                {mutation.isPending && mutation.variables?.publish
+                  ? 'Publishing…'
                   : isEdit
                     ? 'Save and publish'
                     : 'Publish exam'}
               </button>
             </div>
-            <div className="mt-3 flex justify-between gap-2">
+            <div className="builder-steps mt-3 flex justify-between gap-2">
               <button
                 className="btn-ghost btn-sm"
                 disabled={step === 1}
@@ -667,7 +673,7 @@ export const ExamBuilderPage = () => {
             </div>
           </div>
           <p className="px-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
-            Signed in as {user?.name}. Draft saves are private until publish.
+            Signed in as {user?.name}. Students can only see published exams.
           </p>
         </aside>
       </form>

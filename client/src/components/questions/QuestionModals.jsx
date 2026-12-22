@@ -257,6 +257,7 @@ export const QuestionFormModal = ({ open, onClose, question }) => {
           </button>
           <button
             className="btn-primary"
+            aria-busy={mutation.isPending}
             disabled={mutation.isPending}
             form="question-form"
             type="submit"
@@ -523,6 +524,7 @@ export const ImportModal = ({ open, onClose }) => {
           </button>
           <button
             className="btn-primary"
+            aria-busy={mutation.isPending}
             disabled={!file || mutation.isPending}
             onClick={() => mutation.mutate(file)}
             type="button"
@@ -568,11 +570,11 @@ export const ImportModal = ({ open, onClose }) => {
         {result && (
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
-                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <div className="rounded-xl bg-brand-50 p-3 dark:bg-brand-950/30">
+                <p className="text-xs font-semibold text-brand-700 dark:text-brand-300">
                   Created
                 </p>
-                <p className="text-2xl font-semibold text-emerald-900 dark:text-emerald-100">
+                <p className="text-2xl font-semibold text-brand-900 dark:text-brand-100">
                   {result.createdCount}
                 </p>
               </div>

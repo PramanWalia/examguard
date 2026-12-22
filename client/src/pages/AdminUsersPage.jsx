@@ -282,7 +282,7 @@ export const AdminUsersPage = () => {
                           <div className="flex items-center justify-end gap-2">
                             {isPendingTeacher && (
                               <button
-                                className="btn-sm rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-emerald-500 disabled:opacity-50"
+                                className="btn-sm rounded-lg bg-brand-600 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-brand-500 disabled:opacity-50"
                                 disabled={update.isPending}
                                 onClick={() => {
                                   update.mutate({
@@ -302,7 +302,7 @@ export const AdminUsersPage = () => {
                                 aria-label={`${user.isActive ? 'Deactivate' : 'Activate'} ${user.name}`}
                                 className={`switch-track disabled:cursor-not-allowed disabled:opacity-50 ${
                                   user.isActive
-                                    ? 'bg-emerald-500'
+                                    ? 'bg-brand-500'
                                     : 'bg-slate-300 dark:bg-slate-700'
                                 }`}
                                 disabled={update.isPending || remove.isPending}

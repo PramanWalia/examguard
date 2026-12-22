@@ -51,7 +51,7 @@ export const RegisterPage = () => {
   } = useForm({
     defaultValues: { role: 'student', inviteCode: '' },
     resolver: zodResolver(registerSchema),
-    mode: 'onSubmit',
+    mode: 'onTouched',
   });
 
   const selectedRole = watch('role');
@@ -221,7 +221,7 @@ export const RegisterPage = () => {
 
         {serverError && <InlineError>{serverError}</InlineError>}
 
-        <button className="btn-primary w-full" disabled={isLoading} type="submit">
+        <button className="btn-primary w-full" aria-busy={isLoading} disabled={isLoading} type="submit">
           {isLoading ? 'Creating account…' : 'Create account'}
         </button>
       </form>

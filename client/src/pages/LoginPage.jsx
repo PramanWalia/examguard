@@ -28,7 +28,7 @@ export const LoginPage = () => {
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm({ resolver: zodResolver(loginSchema), mode: 'onSubmit' });
+  } = useForm({ resolver: zodResolver(loginSchema), mode: 'onTouched' });
 
   const onSubmit = async (values) => {
     setServerError('');
@@ -54,10 +54,10 @@ export const LoginPage = () => {
 
   return (
     <AuthShell
-      description="Access your exams, question bank, and results"
+      description="Use your ExamGuard account to continue."
       footer={
         <p>
-          New to ExamGuard?{' '}
+          Don’t have an account?{' '}
           <Link className="link" to="/register">
             Create an account
           </Link>
@@ -105,7 +105,7 @@ export const LoginPage = () => {
 
         {serverError && <InlineError>{serverError}</InlineError>}
 
-        <button className="btn-primary h-12 w-full text-[15px]" disabled={isLoading} type="submit">
+        <button className="btn-primary h-12 w-full text-[15px]" aria-busy={isLoading} disabled={isLoading} type="submit">
           {isLoading ? 'Signing in…' : <>Sign in <ArrowRight /></>}
         </button>
       </form>

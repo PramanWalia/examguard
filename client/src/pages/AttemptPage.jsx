@@ -332,10 +332,10 @@ export const AttemptPage = () => {
             </button>
           </div>
         </div>
-        <div className="h-1 w-full bg-slate-200 dark:bg-slate-800">
+        <div role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answeredCount} className="h-1 w-full bg-slate-200 dark:bg-slate-800">
           <div
-            className="h-full bg-brand-600"
-            style={{ width: `${(answeredCount / questions.length) * 100}%` }}
+            className="h-full origin-left bg-brand-600 transition-transform"
+            style={{ transform: `scaleX(${answeredCount / questions.length})` }}
           />
         </div>
       </header>
@@ -364,7 +364,7 @@ export const AttemptPage = () => {
             totalQuestions={questions.length}
           />
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="sticky bottom-0 z-10 mt-4 flex flex-wrap items-center justify-between gap-2 bg-slate-50 py-3 dark:bg-slate-950">
             <button
               className="btn-secondary"
               disabled={currentIndex === 0}

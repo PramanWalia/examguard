@@ -11,6 +11,87 @@ test.describe('Teacher Assessment & Proctoring Suite', () => {
     await page.waitForLoadState('networkidle');
   });
 
+  test('recent exams stay distinct and navigation clears destructive actions and draft fields', async ({ page }) => {
+    const deleted = [];
+    // Exercise the real router with two disposable draft responses.
+    await page.route('**/api/v1/exams/*', async (route) => {
+      const id = route.request().url().split('/').pop();
+      if (route.request().method() === 'DELETE') {
+        deleted.push(id);
+        return route.fulfill({ json: { success: true } });
+      }
+      return route.fulfill({ json: { success: true, data: {
+        id, title: 'Draft ' + id, status: 'draft', durationMinutes: 45, items: [],
+        startAt: '2030-01-01T10:00:00Z', endAt: '2030-01-01T11:00:00Z', resultMode: 'after_end',
+      } } });
+    });
+    const first = 'a'.repeat(24);
+    const second = 'b'.repeat(24);
+    await page.goto('/exams/' + first);
+    await expect(page.getByRole('heading', { name: 'Draft ' + first })).toBeVisible();
+    await page.evaluate((id) => {
+      history.pushState({}, '', '/exams/' + id);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }, second);
+    await expect(page.getByRole('heading', { name: 'Draft ' + second })).toBeVisible();
+    const search = page.getByRole('button', { name: 'Search pages' });
+    await search.click();
+    await page.getByRole('dialog').getByText('Draft ' + first).click();
+    await expect(page.getByRole('heading', { name: 'Draft ' + first })).toBeVisible();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText('Draft ' + first);
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Draft ' + second })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(deleted).toEqual([]);
+    await page.getByRole('link', { name: 'Continue editing' }).click();
+    await expect(page.locator('#exam-title')).toHaveValue('Draft ' + second);
+    await search.click();
+    await page.getByRole('dialog').getByText('New exam').click();
+    await expect(page).toHaveURL(/\/exams\/new$/);
+    await expect(page.locator('#exam-title')).toHaveValue('');
+  });
+
+  test('deletion needs two keyboard activations and clears cached exam details', async ({ page }) => {
+    const id = 'c'.repeat(24);
+    const draft = {
+      id, title: 'Temporary draft', status: 'draft', durationMinutes: 45, items: [],
+      startAt: '2030-01-01T10:00:00Z', endAt: '2030-01-01T11:00:00Z', resultMode: 'after_end',
+    };
+    let deletes = 0;
+    page.allowErrorStatus(404);
+    await page.route('**/api/v1/exams?*', (route) =>
+      route.fulfill({ json: { success: true, data: deletes ? [] : [draft] } }),
+    );
+    await page.route('**/api/v1/exams/' + id, (route) => {
+      if (route.request().method() === 'DELETE') {
+        deletes++;
+        return route.fulfill({ json: { success: true } });
+      }
+      if (deletes) return route.fulfill({ status: 404, json: { error: { message: 'Draft no longer exists' } } });
+      return route.fulfill({ json: { success: true, data: draft } });
+    });
+    await page.goto('/exams/' + id);
+    await expect(page.getByRole('heading', { name: draft.title })).toBeVisible();
+    const search = page.getByRole('button', { name: 'Search pages' });
+    await search.click();
+    await page.getByRole('dialog').getByText('Exams', { exact: true }).click();
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await page.getByRole('button', { name: 'Delete exam' }).focus();
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(page.getByRole('button', { name: 'Confirm deletion' })).toBeVisible();
+    expect(deletes).toBe(0);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(deletes).toBe(1);
+    await page.goBack();
+    await expect(page.getByText('Draft no longer exists')).toBeVisible();
+    await search.click();
+    await expect(page.getByRole('dialog').getByText(draft.title)).toHaveCount(0);
+  });
+
   test('teacher dashboard and stat cards', async ({ page }) => {
     const menu = page.getByRole('button', { name: 'Open navigation' });
     const mobile = await menu.isVisible();

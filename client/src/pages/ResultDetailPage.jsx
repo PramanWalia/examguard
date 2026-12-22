@@ -1,3 +1,4 @@
+import { useRecentPage } from '../components/QuickSearch';
 import { Clock } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
@@ -38,6 +39,7 @@ export const ResultDetailPage = () => {
     },
   });
 
+  useRecentPage(query.data?.exam?.title && "Result · " + query.data.exam.title);
   if (query.isPending) return <LoadingState label="Loading result" />;
 
   if (query.isError) {
@@ -132,7 +134,7 @@ export const ResultDetailPage = () => {
                 <XAxis dataKey="label" fontSize={12} stroke="var(--chart-label)" tickLine={false} />
                 <YAxis domain={[0, 100]} fontSize={12} stroke="var(--chart-label)" tickLine={false} />
                 <Tooltip
-                  contentStyle={{ background: '#1b2420', border: '1px solid #3a463f', borderRadius: 12, color: '#f8f8f5', fontSize: 12 }}
+                  contentStyle={{ background: '#161d2d', border: '1px solid #364258', borderRadius: 12, color: '#f6f7fb', fontSize: 12 }}
                   formatter={(value) => [`${value}%`, 'Score']}
                 />
                 <Line dataKey="percentage" dot={{ r: 4 }} name="Score" stroke="var(--chart-ink)" strokeWidth={2} type="monotone" />
@@ -150,7 +152,7 @@ export const ResultDetailPage = () => {
 
         <ol className="space-y-3">
           {items.map((item, index) => (
-            <li className={`card p-5 ${item.isCorrect ? 'border-l-4 border-l-emerald-500' : 'border-l-4 border-l-red-500'}`} key={item.itemId || index}>
+            <li className={`card p-5 ${item.isCorrect ? 'border-l-4 border-l-brand-500' : 'border-l-4 border-l-red-500'}`} key={item.itemId || index}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                   <span className="mr-1.5 text-slate-400">{item.order ?? index + 1}.</span>
@@ -177,12 +179,12 @@ export const ResultDetailPage = () => {
                   )}
                 </div>
 
-                <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
-                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Correct answer</p>
+                <div className="rounded-xl bg-brand-50 p-3 dark:bg-brand-950/30">
+                  <p className="text-xs font-semibold text-brand-700 dark:text-brand-300">Correct answer</p>
                   {item.numericAnswer !== null && item.numericAnswer !== undefined ? (
-                    <p className="mt-1 font-mono text-emerald-900 dark:text-emerald-100">{item.numericAnswer}</p>
+                    <p className="mt-1 font-mono text-brand-900 dark:text-brand-100">{item.numericAnswer}</p>
                   ) : (item.correctOptionIds || []).length ? (
-                    <ul className="mt-1 space-y-1 text-emerald-900 dark:text-emerald-100">
+                    <ul className="mt-1 space-y-1 text-brand-900 dark:text-brand-100">
                       {item.correctOptionIds.map((id) => (
                         <li key={id}>{optionLabel(item, id)}</li>
                       ))}

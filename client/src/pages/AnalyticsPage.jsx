@@ -20,10 +20,10 @@ import { getApiError } from '../utils/errors';
 import { formatPercent, formatSeconds } from '../utils/format';
 
 const chartTooltipStyle = {
-  background: '#1b2420',
-  border: '1px solid #3a463f',
+  background: '#161d2d',
+  border: '1px solid #364258',
   borderRadius: 12,
-  color: '#f8f8f5',
+  color: '#f6f7fb',
   fontSize: 12,
 };
 
@@ -43,7 +43,7 @@ export const AnalyticsPage = () => {
   const data = query.data;
   const passFail = [
     { name: 'Passed', value: data.passCount, color: 'var(--chart-ink)' },
-    { name: 'Failed', value: data.failCount, color: '#c67b62' },
+    { name: 'Failed', value: data.failCount, color: '#ea795e' },
   ];
   const hasSubmissions = data.submittedCount > 0;
 
@@ -108,7 +108,7 @@ export const AnalyticsPage = () => {
               </div>
               <div className="grid grid-cols-2 gap-3 text-center">
                 <div>
-                  <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Passed</p>
+                  <p className="text-xs font-semibold text-brand-700 dark:text-brand-300">Passed</p>
                   <p className="text-xl font-semibold text-slate-950 dark:text-white">{data.passCount}</p>
                 </div>
                 <div>

@@ -9,6 +9,22 @@ test.describe('Authentication & Navigation Suite', () => {
     await page.capture('login-normal');
   });
 
+  test('feature slides and theme switch work with reduced motion', async ({ page }) => {
+    page.allowErrorStatus(401);
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+    const guide = page.getByText('How ExamGuard works');
+    if (await guide.isVisible()) await guide.click();
+    await page.getByRole('button', { name: 'Next feature' }).click();
+    await expect(page.getByRole('heading', { name: 'Keep track of your time.' })).toBeVisible();
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
+    await page.checkCleanDom();
+  });
+
   test('login validation and error handling', async ({ page }) => {
     page.allowErrorStatus(401);
     await page.goto('/login');

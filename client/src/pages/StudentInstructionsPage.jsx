@@ -1,3 +1,4 @@
+import { useRecentPage } from '../components/QuickSearch';
 import { Check, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -57,6 +58,7 @@ export const StudentInstructionsPage = () => {
 
   const start = useMutation({
     mutationFn: async () => {
+      toast.dismiss('exam-joined');
       let enteredFullscreen = false;
       // Ask for fullscreen while the click is still a user gesture.
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
@@ -91,6 +93,7 @@ export const StudentInstructionsPage = () => {
     },
   });
 
+  useRecentPage(query.data?.title);
   const exam = query.data;
   const canStart = exam && exam.availability === 'live' && exam.canStart !== false && !exam.attemptStatus;
   const canResume = exam?.attemptStatus === 'in_progress' && exam?.attemptId;
@@ -178,7 +181,7 @@ export const StudentInstructionsPage = () => {
                     <span
                       aria-hidden="true"
                       className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-semibold ${
-                        passed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                        passed ? 'bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                       }`}
                     >
                       {passed ? <Check /> : <TriangleAlert />}
@@ -227,6 +230,7 @@ export const StudentInstructionsPage = () => {
                 </label>
                 <button
                   className="btn-primary mt-4 w-full"
+                  aria-busy={start.isPending}
                   disabled={!canStart || !agreed || start.isPending}
                   onClick={() => start.mutate()}
                   type="button"
@@ -242,8 +246,8 @@ export const StudentInstructionsPage = () => {
                           : 'Not open yet'}
                 </button>
                 {canStart && (
-                  <div className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-2.5 text-center dark:border-emerald-700/60 dark:bg-emerald-950/40">
-                    <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                  <div className="mt-3 rounded-lg border border-brand-300 bg-brand-50 p-2.5 text-center dark:border-brand-700/60 dark:bg-brand-950/40">
+                    <p className="text-xs font-semibold text-brand-900 dark:text-brand-200">
                       Window closes in <span className="font-mono text-sm font-semibold">{formatSeconds(liveRemaining)}</span>
                     </p>
                   </div>

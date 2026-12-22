@@ -171,7 +171,7 @@ export const NumericAnswerInput = ({ itemId, value, onChange }) => {
 
 export const SaveIndicator = ({ status, pendingCount, onRetry }) => {
   const meta = {
-    saved: { dot: 'bg-emerald-500', label: pendingCount ? 'Saving soon…' : 'All changes saved' },
+    saved: { dot: 'bg-brand-500', label: pendingCount ? 'Saving soon…' : 'All changes saved' },
     saving: { dot: 'bg-brand-500', label: 'Saving…' },
     offline: { dot: 'bg-amber-500', label: `Offline · ${pendingCount} queued` },
     error: { dot: 'bg-red-500', label: 'Save failed' },
@@ -179,7 +179,9 @@ export const SaveIndicator = ({ status, pendingCount, onRetry }) => {
 
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-      <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', meta.dot)} />
+      {status === 'saved' && !pendingCount ? (
+        <Check aria-hidden="true" className="draw-check text-brand-600 dark:text-brand-300" />
+      ) : <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', meta.dot)} />}
       {meta.label}
       {status === 'error' && (
         <button
@@ -300,7 +302,7 @@ export const AttemptQuestionCard = ({
 export const SubmittedAttemptView = ({ attemptId, finalSummary }) => (
   <main className="grid min-h-[100dvh] place-items-center bg-slate-50 p-4 dark:bg-slate-950">
     <section className="card w-full max-w-lg p-7 text-center">
-      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-2xl text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+      <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand-100 text-2xl text-brand-700 dark:bg-brand-950 dark:text-brand-300">
         <Check />
       </div>
       <h1 className="mt-4 text-2xl font-semibold text-slate-950 dark:text-white">Attempt submitted</h1>
@@ -349,7 +351,7 @@ export const SubmitAttemptModal = ({
         <button className="btn-secondary" onClick={onClose} type="button">
           Keep working
         </button>
-        <button className="btn-primary" disabled={isPending} onClick={onSubmit} type="button">
+        <button className="btn-primary" aria-busy={isPending} disabled={isPending} onClick={onSubmit} type="button">
           {isPending ? 'Submitting…' : 'Submit attempt'}
         </button>
       </>

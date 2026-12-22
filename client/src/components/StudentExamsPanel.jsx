@@ -1,11 +1,13 @@
-import { CalendarDays, Timer, Plus, Radio } from 'lucide-react';
+import { CalendarDays, Timer, Plus, Radio, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
-import apiClient, { unwrap, unwrapMeta } from '../api/client';
+import { loadAvailableExams } from '../api/availableExams';
+import apiClient, { unwrap } from '../api/client';
 import { useCountdown } from '../hooks/useCountdown';
+import { matchesSearch } from '../utils/search';
 import { cn } from '../utils/cn';
 import { getApiError } from '../utils/errors';
 import { formatDate, formatDateTime, formatDuration, formatSeconds, formatTime } from '../utils/format';
@@ -48,11 +50,11 @@ const ExamCard = ({ exam, onInvalidate }) => {
   return (
     <article className={cn(
       'flex min-w-0 flex-col p-5 sm:p-6',
-      live ? 'rounded-xl bg-brand-900 text-white dark:bg-brand-950 dark:ring-1 dark:ring-brand-800' : 'card',
+      live ? 'rounded-2xl bg-brand-900 text-white dark:bg-brand-950 dark:ring-1 dark:ring-brand-800' : 'card',
     )}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-[1_1_12rem]">
-          <h3 className="text-balance text-lg font-medium">{exam.title}</h3>
+          <h3 className="text-balance text-xl font-semibold tracking-tight">{exam.title}</h3>
           {exam.description && (
             <p className={cn("mt-1 line-clamp-2 text-sm leading-6", live ? "text-brand-100" : "text-slate-600 dark:text-slate-400")}>{exam.description}</p>
           )}
@@ -153,7 +155,7 @@ const JoinCodeForm = ({ onJoined }) => {
       const response = await apiClient.post('/exams/join', { joinCode });
       const exam = unwrap(response);
       await queryClient.invalidateQueries({ queryKey: ['student-exams'] });
-      toast.success(`Added “${exam.title}”.`);
+      toast.success(`Added “${exam.title}”.`, { id: 'exam-joined' });
       onJoined?.(exam);
     } catch (requestError) {
       setError(getApiError(requestError).message);
@@ -169,7 +171,7 @@ const JoinCodeForm = ({ onJoined }) => {
       </label>
       <input
         autoComplete="off"
-        autoFocus
+        data-focus-first
         className="input font-mono text-lg uppercase tracking-wide"
         id="join-code"
         maxLength={32}
@@ -181,7 +183,7 @@ const JoinCodeForm = ({ onJoined }) => {
       <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
         Your teacher shares this code for exams outside your assigned batch. Codes are not case-sensitive.
       </p>
-      <button className="btn-primary w-full" disabled={busy} type="submit">
+      <button className="btn-primary w-full" aria-busy={busy} disabled={busy} type="submit">
         {busy ? 'Checking code…' : 'Join exam'}
       </button>
     </form>
@@ -195,16 +197,14 @@ export const StudentExamsPanel = ({
   description = 'Exams assigned to you or joined with a code',
 }) => {
   const [tab, setTab] = useState(initialTab);
+  const [search, setSearch] = useState('');
   const [joinOpen, setJoinOpen] = useState(false);
   const query = useQuery({
     queryKey: ['student-exams', 'all'],
-    queryFn: async () => {
-      const response = await apiClient.get('/exams/available', { params: { scope: 'all', limit: 100 } });
-      return { rows: unwrap(response) || [], meta: unwrapMeta(response) || {} };
-    },
+    queryFn: loadAvailableExams,
   });
 
-  const rows = query.data?.rows || [];
+  const rows = query.data || [];
   const counts = useMemo(
     () => ({
       all: rows.length,
@@ -215,7 +215,7 @@ export const StudentExamsPanel = ({
     [rows],
   );
 
-  const visible = useMemo(() => {
+  const filtered = useMemo(() => {
     if (tab === 'all') {
       const priority = (exam) => exam.attemptStatus === 'submitted' ? 2
         : exam.availability === 'live' ? 0 : exam.availability === 'upcoming' ? 1 : 2;
@@ -225,13 +225,14 @@ export const StudentExamsPanel = ({
     if (tab === 'live') return rows.filter((exam) => exam.availability === 'live' && exam.attemptStatus !== 'submitted');
     return rows.filter((exam) => exam.availability === tab);
   }, [rows, tab]);
+  const visible = search.trim() ? filtered.filter((exam) => matchesSearch(exam.title, search)) : filtered;
 
   return (
     <section>
       {heading && (
         <PageHeader
           actions={
-            <button className="btn-secondary" onClick={() => setJoinOpen(true)} type="button">
+            <button className="btn-primary" onClick={() => setJoinOpen(true)} type="button">
               <Plus /> Join with code
             </button>
           }
@@ -260,13 +261,14 @@ export const StudentExamsPanel = ({
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div aria-label="Exam filters" className="flex w-full justify-between gap-1 overflow-x-auto sm:justify-start border-b border-slate-200 dark:border-slate-800 sm:gap-4" role="tablist">
+        <div aria-label="Exam filters" className="exam-tabs" role="tablist">
+          <span className="tab-slide" aria-hidden="true" style={{ transform: 'translateX(' + 100 * tabs.findIndex((item) => item.value === tab) + '%)' }} />
           {tabs.map((item) => (
             <button
               aria-selected={tab === item.value}
-              className={`min-h-11 shrink-0 border-b-2 px-1 text-[13px] font-medium sm:px-2 sm:text-sm transition-colors ${
+              className={`relative min-h-10 rounded-lg text-xs font-medium sm:text-sm transition-colors ${
                 tab === item.value
-                  ? 'border-brand-600 text-brand-700 dark:border-brand-300 dark:text-brand-200'
+                  ? 'text-brand-700 dark:text-brand-200'
                   : 'border-transparent text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
               }`}
               key={item.value}
@@ -279,6 +281,11 @@ export const StudentExamsPanel = ({
             </button>
           ))}
         </div>
+        <label className="relative block w-full sm:w-auto">
+          <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto text-slate-500 dark:text-slate-400" />
+          <input type="search" className="input pl-10" placeholder="Search exams" aria-label="Search exams"
+            value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
         {!heading && (
           <button className="btn-secondary btn-sm" onClick={() => setJoinOpen(true)} type="button">
             Join with code
@@ -286,6 +293,11 @@ export const StudentExamsPanel = ({
         )}
       </div>
 
+      <p className="sr-only" role="status" aria-atomic="true">
+        {query.isSuccess && search.trim() && (
+          visible.length ? visible.length + (visible.length === 1 ? ' matching exam' : ' matching exams') : 'No matching exams'
+        )}
+      </p>
       {query.isPending && (
         <div className="grid gap-5 xl:grid-cols-2">
           {Array.from({ length: 4 }).map((_, index) => (
@@ -299,11 +311,11 @@ export const StudentExamsPanel = ({
       {query.isSuccess && visible.length === 0 && (
         <EmptyState
           message={
-            rows.length === 0
+            search.trim() ? 'Try a shorter title or choose another tab.' : rows.length === 0
               ? 'No exams are assigned to your batch yet. Ask your teacher for a join code.'
               : 'Nothing in this tab right now. Try another filter.'
           }
-          title={rows.length === 0 ? 'No exams yet' : 'Nothing here'}
+          title={search.trim() ? 'No matching exams' : rows.length === 0 ? 'No exams yet' : 'Nothing here'}
         />
       )}
 

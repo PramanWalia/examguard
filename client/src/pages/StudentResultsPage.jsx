@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 
-import apiClient, { unwrap } from '../api/client';
+import { loadAvailableExams } from '../api/availableExams';
 import { EmptyState, ErrorState } from '../components/States';
 import { Badge, PageHeader } from '../components/ui';
 import { getApiError } from '../utils/errors';
@@ -16,11 +16,8 @@ const tabs = [
 export const StudentResultsPage = () => {
   const [tab, setTab] = useState('available');
   const query = useQuery({
-    queryKey: ['student-exams', 'results'],
-    queryFn: async () => {
-      const response = await apiClient.get('/exams/available', { params: { scope: 'all', limit: 100 } });
-      return unwrap(response) || [];
-    },
+    queryKey: ['student-exams', 'all'],
+    queryFn: loadAvailableExams,
   });
 
   const submitted = useMemo(
@@ -34,17 +31,18 @@ export const StudentResultsPage = () => {
   return (
     <section>
       <PageHeader
-        description="Scores appear only after the exam’s release policy allows them. Pending attempts stay listed here."
+        description="Review your scores and see which results are awaiting release."
         title="Results"
       />
 
-      <div aria-label="Result filters" className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 dark:bg-slate-900" role="tablist">
+      <div aria-label="Result filters" className="exam-tabs mb-5 grid-cols-2" role="tablist">
+        <span aria-hidden="true" className="tab-slide" style={{ width: 'calc((100% - 8px) / 2)', transform: tab === 'pending' ? 'translateX(100%)' : undefined }} />
         {tabs.map((item) => (
           <button
             aria-selected={tab === item.value}
-            className={`min-h-10 shrink-0 rounded-lg px-3.5 text-sm font-semibold transition-colors ${
+            className={`relative min-h-10 rounded-lg px-1 text-xs sm:text-sm font-medium transition-colors ${
               tab === item.value
-                ? 'bg-white text-slate-950 shadow-sm dark:bg-slate-800 dark:text-white'
+                ? 'text-brand-700 dark:text-brand-200'
                 : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
             }`}
             key={item.value}

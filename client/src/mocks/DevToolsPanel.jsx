@@ -66,7 +66,7 @@ export const DevToolsPanel = () => {
         <p>
           Attempt: <span className="font-mono text-slate-300">{snapshot.attempt?.id?.slice(-8) || 'none'}</span>
         </p>
-        <p className={snapshot.offline ? 'text-red-300' : 'text-emerald-300'}>
+        <p className={snapshot.offline ? 'text-red-300' : 'text-brand-300'}>
           {snapshot.offline ? 'Offline' : 'Online'} · 100–400 ms latency · 2% transient failures
         </p>
         {snapshot.clockOffsetMs !== 0 && (
